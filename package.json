@@ -1,0 +1,23 @@
+{
+  "name": "keepsake",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A personal photo & video library — upload your media and share it with others.",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c blue,magenta \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "npm run dev -w @keepsake/server",
+    "dev:client": "npm run dev -w @keepsake/client",
+    "build": "npm run build -w @keepsake/client",
+    "start": "npm run start -w @keepsake/server"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}
