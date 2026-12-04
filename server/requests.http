@@ -1,0 +1,26 @@
+# Example API requests.
+# With the VS Code "REST Client" extension (humao.rest-client) installed,
+# click "Send Request" above each request to run it.
+
+@baseUrl = http://localhost:3000/api
+
+### Health check
+GET {{baseUrl}}/health
+
+### List all media
+GET {{baseUrl}}/media
+
+### Get one media item
+GET {{baseUrl}}/media/1
+
+### Unknown id → 404 from our route (HttpError)
+GET {{baseUrl}}/media/999
+
+### Unknown route → 404 from the notFound middleware
+GET {{baseUrl}}/nope
+
+### Invalid JSON body → 400 from express.json()
+POST {{baseUrl}}/media
+Content-Type: application/json
+
+{ "title": "broken json",

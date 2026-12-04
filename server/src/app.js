@@ -1,16 +1,34 @@
 import express from 'express'
+import { requestLogger } from './middleware/requestLogger.js'
+import { notFound } from './middleware/notFound.js'
+import { errorHandler } from './middleware/errorHandler.js'
 import { healthRouter } from './routes/health.js'
+import { mediaRouter } from './routes/media.js'
 
 // Builds and returns the Express application without starting it.
 // Keeping this separate from index.js makes the app easy to test later.
+//
+// ORDER MATTERS: Express runs app.use() entries top to bottom.
+//   1. middleware that should see every request (logging, body parsing)
+//   2. routes
+//   3. 404 handler  — only reached if no route responded
+//   4. error handler — only reached when something called next(err) / threw
 export function createApp() {
   const app = express()
 
-  // Parse JSON request bodies (req.body) for incoming API calls.
-  app.use(express.json())
+  // 1. Global middleware
+  app.use(requestLogger)
+  app.use(express.json()) // parses JSON bodies into req.body
 
-  // All API routes live under /api.
+  // 2. Routes — all API routes live under /api
   app.use('/api/health', healthRouter)
+  app.use('/api/media', mediaRouter)
+
+  // 3. Nothing matched → 404
+  app.use(notFound)
+
+  // 4. Turn any error into a JSON response
+  app.use(errorHandler)
 
   return app
 }

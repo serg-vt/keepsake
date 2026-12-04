@@ -20,7 +20,7 @@ make sure it works before you move on to the next.
 
 ---
 
-## Stage 1 — Express fundamentals
+## Stage 1 — Express fundamentals ✅
 
 **Goal:** understand how a request flows through Express.
 
