@@ -34,7 +34,7 @@ make sure it works before you move on to the next.
 
 ---
 
-## Stage 2 — Uploading files
+## Stage 2 — Uploading files ✅
 
 **Goal:** upload a photo or video and store it on disk.
 

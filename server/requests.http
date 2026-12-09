@@ -10,14 +10,36 @@ GET {{baseUrl}}/health
 ### List all media
 GET {{baseUrl}}/media
 
-### Get one media item
-GET {{baseUrl}}/media/1
+### Get one media item (replace the id with one from the list)
+GET {{baseUrl}}/media/REPLACE-WITH-ID
 
 ### Unknown id → 404 from our route (HttpError)
 GET {{baseUrl}}/media/999
 
 ### Unknown route → 404 from the notFound middleware
 GET {{baseUrl}}/nope
+
+### Upload a file (multipart/form-data)
+# Change the path after "<" to a real image or video on your machine.
+POST {{baseUrl}}/media
+Content-Type: multipart/form-data; boundary=----KeepsakeBoundary
+
+------KeepsakeBoundary
+Content-Disposition: form-data; name="file"; filename="photo.jpg"
+Content-Type: image/jpeg
+
+< C:/path/to/photo.jpg
+------KeepsakeBoundary--
+
+### Upload with no file → 400
+POST {{baseUrl}}/media
+Content-Type: multipart/form-data; boundary=----KeepsakeBoundary
+
+------KeepsakeBoundary
+Content-Disposition: form-data; name="title"
+
+no file here
+------KeepsakeBoundary--
 
 ### Invalid JSON body → 400 from express.json()
 POST {{baseUrl}}/media

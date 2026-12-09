@@ -1,8 +1,22 @@
+import path from 'node:path'
+
 // Central place for configuration.
 // Values come from environment variables (loaded from server/.env in dev),
 // with sensible defaults so the app runs out of the box.
 
+// import.meta.dirname = the folder this file lives in (server/src).
+// It's the ES-module replacement for CommonJS' __dirname.
+const serverRoot = path.resolve(import.meta.dirname, '..')
+
 export const config = {
   port: Number(process.env.PORT) || 3000,
   nodeEnv: process.env.NODE_ENV || 'development',
+
+  // Where uploaded files are stored. A relative value is resolved against
+  // server/ (not against the folder you happened to start node from).
+  // path.resolve() leaves an absolute path unchanged.
+  uploadsDir: path.resolve(serverRoot, process.env.UPLOADS_DIR || 'uploads'),
+
+  // Largest accepted upload, in megabytes.
+  maxUploadMb: Number(process.env.MAX_UPLOAD_MB) || 500,
 }

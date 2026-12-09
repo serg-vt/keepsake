@@ -1,38 +1,40 @@
 import { useEffect, useState } from 'react'
+import { getHealth, listMedia } from './api.js'
+import { MediaList } from './components/MediaList.jsx'
+import { UploadForm } from './components/UploadForm.jsx'
 
 function App() {
-  const [health, setHealth] = useState({ state: 'loading' })
+  const [apiOnline, setApiOnline] = useState(null) // null = still checking
+  const [items, setItems] = useState([])
+  const [error, setError] = useState(null)
 
   useEffect(() => {
-    fetch('/api/health')
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
-        return res.json()
-      })
-      .then((data) => setHealth({ state: 'ok', data }))
-      .catch((error) => setHealth({ state: 'error', message: error.message }))
+    getHealth()
+      .then(() => setApiOnline(true))
+      .catch(() => setApiOnline(false))
+
+    listMedia()
+      .then(setItems)
+      .catch((err) => setError(err.message))
   }, [])
+
+  // Put the new item at the top instead of re-fetching the whole list.
+  function handleUploaded(item) {
+    setItems((current) => [item, ...current])
+  }
 
   return (
     <main className="app">
-      <h1>Keepsake</h1>
-      <p>Your photo &amp; video library.</p>
+      <header>
+        <h1>Keepsake</h1>
+        <span className={`api-status ${apiOnline ? 'ok' : 'error'}`}>
+          {apiOnline === null ? 'Checking API…' : apiOnline ? 'API online' : 'API offline'}
+        </span>
+      </header>
 
-      <section className="status">
-        <h2>Backend status</h2>
-        {health.state === 'loading' && <p>Checking…</p>}
-        {health.state === 'ok' && (
-          <p className="ok">
-            Connected — API is <strong>{health.data.status}</strong> (uptime{' '}
-            {Math.round(health.data.uptime)}s)
-          </p>
-        )}
-        {health.state === 'error' && (
-          <p className="error">
-            Cannot reach the API ({health.message}). Is the server running?
-          </p>
-        )}
-      </section>
+      <UploadForm onUploaded={handleUploaded} />
+
+      {error ? <p className="error">Could not load media: {error}</p> : <MediaList items={items} />}
     </main>
   )
 }

@@ -11,6 +11,7 @@ export default defineConfig({
     // so the frontend can simply call fetch('/api/...') without CORS issues.
     proxy: {
       '/api': 'http://localhost:3000',
+      '/uploads': 'http://localhost:3000', // uploaded photos & videos
     },
   },
 })

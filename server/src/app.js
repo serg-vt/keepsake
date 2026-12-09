@@ -1,4 +1,5 @@
 import express from 'express'
+import { config } from './config.js'
 import { requestLogger } from './middleware/requestLogger.js'
 import { notFound } from './middleware/notFound.js'
 import { errorHandler } from './middleware/errorHandler.js'
@@ -23,6 +24,21 @@ export function createApp() {
   // 2. Routes — all API routes live under /api
   app.use('/api/health', healthRouter)
   app.use('/api/media', mediaRouter)
+
+  // Serve the uploaded files themselves, e.g. GET /uploads/<id>.jpg.
+  // express.static streams files from disk, sets Content-Type, handles
+  // caching headers and Range requests (so you can seek in videos).
+  app.use(
+    '/uploads',
+    express.static(config.uploadsDir, {
+      index: false, // never serve a directory listing / index.html
+      setHeaders(res) {
+        // Tell browsers to trust our Content-Type and not "guess" — guessing
+        // could turn an innocent-looking file into executable HTML.
+        res.setHeader('X-Content-Type-Options', 'nosniff')
+      },
+    }),
+  )
 
   // 3. Nothing matched → 404
   app.use(notFound)
