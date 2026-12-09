@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { HttpError } from '../errors.js'
 import { uploadSingle } from '../middleware/upload.js'
-import { findMediaById, listMedia, mediaFromUpload } from '../storage.js'
+import { deleteMedia, findMediaById, listMedia, mediaFromUpload } from '../storage.js'
 
 export const mediaRouter = Router()
 
@@ -40,4 +40,27 @@ mediaRouter.post('/', uploadSingle('file'), async (req, res) => {
 
   // 201 Created is the correct status for "a new resource was made".
   res.status(201).json(item)
+})
+
+// DELETE /api/media/:id — remove an item and its file from disk.
+mediaRouter.delete('/:id', async (req, res) => {
+  const item = await findMediaById(req.params.id)
+
+  // Look the item up first: deleting something that doesn't exist is a 404,
+  // the same as fetching it.
+  if (!item) {
+    throw new HttpError(404, `Media ${req.params.id} not found`)
+  }
+
+  const deleted = await deleteMedia(item)
+
+  // The file could vanish between findMediaById() and deleteMedia() if
+  // another request deleted it first — report that as a 404 too.
+  if (!deleted) {
+    throw new HttpError(404, `Media ${req.params.id} not found`)
+  }
+
+  // 204 No Content = "success, and there's nothing to send back".
+  // A 204 must not have a body, so we use .end() instead of .json().
+  res.status(204).end()
 })

@@ -19,6 +19,9 @@ GET {{baseUrl}}/media/999
 ### Unknown route → 404 from the notFound middleware
 GET {{baseUrl}}/nope
 
+### Delete a media item (replace the id with one from the list)
+DELETE {{baseUrl}}/media/REPLACE-WITH-ID
+
 ### Upload a file (multipart/form-data)
 # Change the path after "<" to a real image or video on your machine.
 POST {{baseUrl}}/media
