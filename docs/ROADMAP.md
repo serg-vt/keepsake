@@ -4,6 +4,9 @@ Keepsake is built in small stages. Each stage is one (or a few) commits, adds
 one capability, and introduces a few new Node.js concepts. Finish a stage and
 make sure it works before you move on to the next.
 
+The roadmap says **when** things are built; [REQUIREMENTS.md](REQUIREMENTS.md)
+says **what** must be built. Each stage lists the requirement IDs it delivers.
+
 ---
 
 ## Stage 0 — Boilerplate ✅
@@ -39,83 +42,167 @@ make sure it works before you move on to the next.
 **Goal:** upload a photo or video and store it on disk.
 
 - `POST /api/media` with [`multer`](https://github.com/expressjs/multer) (multipart/form-data)
-- Validate file type (image/*, video/*) and size limit
+- Validate file type (allowlist) and size limit
 - Save files to `server/uploads/` with unique names
 - Serve them with `express.static`
+- `DELETE /api/media/:id`
 - Simple upload form in React
 
 **Node concepts:** streams, `fs/promises`, `path`, MIME types, request size limits.
 
 ---
 
-## Stage 3 — Persisting metadata (database)
+## Stage 3 — Database: albums & media
 
-**Goal:** remember what was uploaded: title, type, size, date.
+**Delivers:** ALB-1 (name + count only), ALB-2 … ALB-5, MED-1, MED-2, not yet tied to users.
+
+**Goal:** replace the "uploads folder as database" with a real database, and put media into albums.
 
 - SQLite database (`node:sqlite` built-in, or `better-sqlite3`)
-- Schema + simple migration script
-- Endpoints: list (`GET /api/media`), get one, update title, delete (also removes the file)
-- Basic input validation (e.g. `zod`)
+- Tables `albums` and `media` (media belongs to an album; keeps original file name)
+- A small migration runner: numbered `.sql` files applied in order
+- Endpoints: albums CRUD (`/api/albums`), upload into an album, list media of an album, delete media
+- Main page lists albums with name + media count (empty albums too), newest first
+- Request validation (e.g. `zod`)
+- Code split into layers: routes → services → data access
 
-**Node concepts:** working with a DB, separation into routes → services → data layer, validation.
-
----
-
-## Stage 4 — Gallery UI
-
-**Goal:** a usable frontend.
-
-- Grid of media items from the API
-- Detail/lightbox view for photos, `<video>` player for videos
-- Upload with progress indicator, delete button
-- Client-side routing (`react-router`)
-
-**Node concepts:** (mostly React this stage) — consuming your own API, pagination params.
+**Node concepts:** SQL & parameterised queries (SQL injection), migrations, transactions
+(delete album + its files), layered architecture, validation.
 
 ---
 
-## Stage 5 — Thumbnails & video streaming
+## Stage 4 — Accounts: invites, registration & login
+
+**Delivers:** AUTH-1 … AUTH-7, INV-1 … INV-5, ADM-1, USR-4, NFR-1, NFR-3 (login/registration), NFR-6 (invites),
+and the owner's display name on the main page (ALB-1).
+
+**Goal:** an admin invites people; invited people register and log in with email; nothing is visible without logging in.
+
+- Migration adding a `users` table (`email`, `username`, `display_name`, `password_hash`, `role`)
+  and `albums.owner_id` (a real-world "change the schema" migration)
+- `npm run create-admin` command-line script for the first admin
+- Invites table; admin endpoint + small admin page to create, list and revoke invite links
+- Registration only with a valid invite token; case-insensitive unique email & username; validation per AUTH-7
+- Password hashing with `argon2`; random tokens with `node:crypto`, stored hashed
+- Sessions stored in the DB, session id in an `HttpOnly` cookie
+- `req.user` populated by an auth middleware; `requireAuth` in front of **every** route except the
+  guest pages, including `/uploads` (AUTH-6); `requireAdmin` for admin routes
+- Rate limiting on login/registration
+- React: `react-router`, login & registration pages, "who am I" state (`GET /api/auth/me`)
+
+**Node concepts:** CLI scripts, cookies, sessions vs. JWT, hashing, secure random tokens, auth middleware.
+
+---
+
+## Stage 5 — Emails: verification & password reset
+
+**Delivers:** AUTH-8 … AUTH-10, NFR-3 (reset/resend), NFR-5, NFR-6 (email tokens).
+
+**Goal:** new users confirm their email; anyone can reset a forgotten password.
+
+- Email sending with [`nodemailer`](https://nodemailer.com/) behind a small `mailer` module
+- Development: emails printed to the console, or caught by a local mail viewer such as [Mailpit](https://mailpit.axllent.org/)
+- Verification flow: token on registration → link → account verified; "resend link"
+- Password reset flow: request → email → set new password → log out all sessions
+- Token expiry handling; responses that don't reveal whether an email exists
+
+**Node concepts:** sending email, one-time token flows, expiry & time handling, avoiding user enumeration.
+
+---
+
+## Stage 6 — Ownership, visibility, settings & account deletion
+
+**Delivers:** ALB-6, VIS-1 … VIS-6, USR-1 … USR-3, USR-5, NFR-2.
+
+**Goal:** users manage only their own albums; private albums stay private; users manage their account.
+
+- Authorisation checks: only the owner can modify an album or its media
+- Album `visibility` (`public` / `private`, default `private`)
+- Album lists and lookups filter by visibility; private → 404 for others
+- **Protected file serving:** replace `express.static` for uploads with a route that checks the album's visibility before streaming the file
+- Settings page: set/clear display name; make sure no API response leaks another user's email
+- Delete account (password confirmation; removes albums, files, sessions)
+
+**Node concepts:** authentication vs. authorisation, writing permission checks once and reusing them,
+streaming files manually (`fs.createReadStream`, Range headers), cleaning up files + DB rows together.
+
+---
+
+## Stage 7 — Admin & moderation
+
+**Delivers:** ADM-2 … ADM-7.
+
+**Goal:** the admin can moderate any content and account.
+
+- Role-based permission checks (extend the Stage 6 checks with "…or is admin")
+- Album `hidden` flag: hide / un-hide; owner sees "hidden by admin"
+- Admin can delete any album or media
+- Disable / re-enable / delete user accounts (disabling ends their sessions; their albums are hidden)
+- Guard: the last admin can't remove themselves
+- Admin page: users list, albums list (incl. private and hidden)
+
+**Node concepts:** role-based access control, designing permission rules that stay readable as they grow.
+
+---
+
+## Stage 8 — Gallery UI & album covers
+
+**Delivers:** ALB-1 (covers), ALB-7 … ALB-9, polish of ALB-5, MED-4.
+
+**Goal:** a pleasant frontend.
+
+- Main page: album cards (cover, name, owner, media count, private/hidden badge); "NO MEDIA" placeholder for empty albums
+- Default cover = oldest photo (an SQL subquery); `albums.cover_media_id` for a chosen cover; fallback when it's deleted
+- Album page: grid, lightbox for photos with a "⋯" menu ("Set as cover", delete), `<video>` player
+- Upload with progress bar, multi-file upload, delete buttons (owner only)
+- Loading/empty/error states
+
+**Node concepts:** (mostly React this stage), `ON DELETE SET NULL` foreign keys, pagination params on the API.
+
+---
+
+## Stage 9 — Thumbnails & media processing
 
 **Goal:** make the gallery fast.
 
-- Generate image thumbnails with [`sharp`](https://sharp.pixelplumbing.com/)
+- Generate image thumbnails with [`sharp`](https://sharp.pixelplumbing.com/) (also used for covers)
 - Extract a video poster frame with `ffmpeg` (child process)
-- Stream videos with HTTP Range requests (seeking works)
+- Verify real file type from file contents (not just the browser's MIME type)
 - Read EXIF data (date taken) for sorting
 
-**Node concepts:** `child_process`, background work, streams & `pipe`, HTTP range headers.
+**Node concepts:** `child_process`, background work, CPU-heavy work off the request path.
 
 ---
 
-## Stage 6 — Accounts & sharing
-
-**Goal:** only you can upload/delete; others can view.
-
-- Admin login (password hashing with `argon2`/`bcrypt`)
-- Sessions or JWT cookies; auth middleware protecting write routes
-- Albums and public/private visibility, shareable links
-
-**Node concepts:** authentication, cookies, security basics (helmet, rate limiting, CORS).
-
----
-
-## Stage 7 — Quality
+## Stage 10 — Quality
 
 **Goal:** confidence to change things.
 
-- API tests with `node:test` + `supertest`
+- API tests with `node:test` + `supertest` (especially auth & permission rules)
 - Linting/formatting (ESLint + Prettier)
 - Structured logging (`pino`)
 - GitHub Actions CI running lint + tests
 
+> Tip: tests for the auth and permission rules (Stages 4–7) are the most valuable tests in
+> this app. Feel free to pull this stage earlier, e.g. right after Stage 4.
+
 ---
 
-## Stage 8 — Getting ready to deploy
+## Stage 11 — Getting ready to deploy
 
 **Goal:** run it on the public internet.
 
 - Express serves the built React app in production
+- Security headers (`helmet`), secure cookies, HTTPS
+- Real email provider (SMTP) with SPF/DKIM set up so emails don't land in spam
 - Dockerfile + docker-compose
 - Move storage to object storage (S3-compatible, e.g. Cloudflare R2) behind a small storage interface
 - Move DB to PostgreSQL if needed
-- Pick a host (Fly.io, Render, Railway, a VPS…), HTTPS, backups
+- Pick a host (Fly.io, Render, Railway, a VPS…), backups
+
+---
+
+## After MVP
+
+Stages 0–11 deliver the MVP. Features agreed for later are tracked in the
+[Backlog in REQUIREMENTS.md](REQUIREMENTS.md#backlog-after-mvp) (`FUT-` IDs).

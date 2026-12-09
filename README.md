@@ -2,7 +2,8 @@
 
 A personal photo & video library: upload your media and let others browse it.
 
-> Status: early boilerplate. See [docs/ROADMAP.md](docs/ROADMAP.md) for the staged plan.
+> Status: early development. See [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) for what the app
+> should do and [docs/ROADMAP.md](docs/ROADMAP.md) for the staged plan.
 
 ## Tech stack
 
@@ -25,7 +26,8 @@ keepsake/
 │       ├── config.js  reads environment variables
 │       └── routes/    one file per group of endpoints
 ├── docs/
-│   └── ROADMAP.md     staged learning/build plan
+│   ├── REQUIREMENTS.md  what the app must do (feature IDs)
+│   └── ROADMAP.md       staged learning/build plan
 └── package.json       root — workspaces & shared scripts
 ```
 
