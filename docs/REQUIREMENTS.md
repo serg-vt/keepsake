@@ -72,11 +72,11 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 
 | ID    | Requirement                                                                                                          | Status |
 | ----- | -------------------------------------------------------------------------------------------------------------------- | ------ |
-| ALB-1 | The **main page** lists albums. Each entry shows: **cover**, **album name**, **owner's display name**, **number of media files** (photos + videos together). Empty albums are listed too, with a count of 0. | ⬜ |
-| ALB-2 | Albums on the main page are sorted by **creation date, newest first**.                                               | ⬜     |
-| ALB-3 | A logged-in user can create an album (with a name).                                                                  | ⬜     |
-| ALB-4 | An owner can rename and delete their album. Deleting an album deletes all its media (files included).                 | ⬜     |
-| ALB-5 | Opening an album shows its photos and videos.                                                                        | ⬜     |
+| ALB-1 | The **main page** lists albums. Each entry shows: **cover**, **album name**, **owner's display name**, **number of media files** (photos + videos together). Empty albums are listed too, with a count of 0. | 🟨 |
+| ALB-2 | Albums on the main page are sorted by **creation date, newest first**.                                               | ✅     |
+| ALB-3 | A logged-in user can create an album (with a name).                                                                  | 🟨     |
+| ALB-4 | An owner can rename and delete their album. Deleting an album deletes all its media (files included).                 | 🟨     |
+| ALB-5 | Opening an album shows its photos and videos.                                                                        | 🟨     |
 | ALB-6 | Only the owner can modify an album: rename, delete, change visibility, set the cover, add or remove media. (Admins: see ADM.) | ⬜ |
 | ALB-7 | **Default cover:** the album's oldest photo (videos are skipped, see FUT-5). An **empty album** shows a placeholder saying **"NO MEDIA"**. An album with videos but no photos shows a **video icon** placeholder (until FUT-5). | ⬜ |
 | ALB-8 | **Choosing a cover:** when the owner opens a photo in their album, its "⋯" menu has **"Set as cover"**.              | ⬜     |
@@ -91,8 +91,8 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | MED-3 | Only allowed file types are accepted (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM, MOV), up to a size limit. | ✅     |
 | MED-4 | Users who can see an album can view its photos and play its videos (including seeking).                | 🟨     |
 
-> MED-1/2/4 are partly done: uploading, deleting and viewing work, but not
-> yet inside albums or with ownership checks.
+> 🟨 items work since Stage 3 (albums, uploads into albums, deletes) but don't have
+> owners or permission checks yet (Stages 4–6).
 
 ## 6. Visibility (`VIS`)
 

@@ -4,10 +4,10 @@ function formatSize(bytes) {
   return `${(bytes / 1024 ** 2).toFixed(1)} MB`
 }
 
-// A deliberately plain list — the real gallery UI comes in Stage 4.
-export function MediaList({ items }) {
+// A deliberately plain grid — the real gallery UI comes in a later stage.
+export function MediaList({ items, onDelete }) {
   if (items.length === 0) {
-    return <p>No media yet — upload something!</p>
+    return <p>This album is empty. Upload a photo or video above.</p>
   }
 
   return (
@@ -15,13 +15,19 @@ export function MediaList({ items }) {
       {items.map((item) => (
         <li key={item.id}>
           {item.type === 'image' ? (
-            <img src={item.url} alt="" loading="lazy" />
+            <img src={item.url} alt={item.originalName} loading="lazy" />
           ) : (
             <video src={item.url} controls preload="metadata" />
           )}
+          <span className="media-name" title={item.originalName}>
+            {item.originalName}
+          </span>
           <small>
-            {item.type} · {formatSize(item.size)} · {new Date(item.uploadedAt).toLocaleString()}
+            {formatSize(item.size)} · {new Date(item.createdAt).toLocaleString()}
           </small>
+          <button className="danger" onClick={() => onDelete(item)}>
+            Delete
+          </button>
         </li>
       ))}
     </ul>

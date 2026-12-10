@@ -5,7 +5,7 @@ import { uploadMedia } from '../api.js'
 // filters the file picker — the server still does the real validation.
 const ACCEPT = 'image/jpeg,image/png,image/gif,image/webp,image/avif,video/mp4,video/webm,video/quicktime'
 
-export function UploadForm({ onUploaded }) {
+export function UploadForm({ albumId, onUploaded }) {
   const inputRef = useRef(null)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState(null)
@@ -18,7 +18,7 @@ export function UploadForm({ onUploaded }) {
     setUploading(true)
     setError(null)
     try {
-      const item = await uploadMedia(file)
+      const item = await uploadMedia(albumId, file)
       inputRef.current.value = '' // clear the picker
       onUploaded(item)
     } catch (err) {
@@ -29,7 +29,7 @@ export function UploadForm({ onUploaded }) {
   }
 
   return (
-    <form className="upload" onSubmit={handleSubmit}>
+    <form className="toolbar upload" onSubmit={handleSubmit}>
       <input ref={inputRef} type="file" accept={ACCEPT} disabled={uploading} />
       <button type="submit" disabled={uploading}>
         {uploading ? 'Uploading…' : 'Upload'}

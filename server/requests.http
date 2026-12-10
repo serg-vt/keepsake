@@ -1,30 +1,53 @@
 # Example API requests.
 # With the VS Code "REST Client" extension (humao.rest-client) installed,
 # click "Send Request" above each request to run it.
+#
+# Tip: create an album first, then paste its id into @albumId below.
 
 @baseUrl = http://localhost:3000/api
+@albumId = REPLACE-WITH-ALBUM-ID
+@mediaId = REPLACE-WITH-MEDIA-ID
 
 ### Health check
 GET {{baseUrl}}/health
 
-### List all media
-GET {{baseUrl}}/media
+### ---------------- Albums ----------------
 
-### Get one media item (replace the id with one from the list)
-GET {{baseUrl}}/media/REPLACE-WITH-ID
+### List albums (newest first, with media count)
+GET {{baseUrl}}/albums
 
-### Unknown id → 404 from our route (HttpError)
-GET {{baseUrl}}/media/999
+### Create an album
+POST {{baseUrl}}/albums
+Content-Type: application/json
 
-### Unknown route → 404 from the notFound middleware
-GET {{baseUrl}}/nope
+{ "name": "Holidays 2026" }
 
-### Delete a media item (replace the id with one from the list)
-DELETE {{baseUrl}}/media/REPLACE-WITH-ID
+### Create with an invalid name → 400 with validation details
+POST {{baseUrl}}/albums
+Content-Type: application/json
 
-### Upload a file (multipart/form-data)
+{ "name": "   " }
+
+### Get one album
+GET {{baseUrl}}/albums/{{albumId}}
+
+### Rename an album
+PATCH {{baseUrl}}/albums/{{albumId}}
+Content-Type: application/json
+
+{ "name": "Summer 2026" }
+
+### Delete an album (and all its media + files)
+DELETE {{baseUrl}}/albums/{{albumId}}
+
+### ---------------- Media ----------------
+
+### List media of an album (upload order)
+GET {{baseUrl}}/albums/{{albumId}}/media
+
+### Upload a file into an album (multipart/form-data)
 # Change the path after "<" to a real image or video on your machine.
-POST {{baseUrl}}/media
+POST {{baseUrl}}/albums/{{albumId}}/media
 Content-Type: multipart/form-data; boundary=----KeepsakeBoundary
 
 ------KeepsakeBoundary
@@ -35,7 +58,7 @@ Content-Type: image/jpeg
 ------KeepsakeBoundary--
 
 ### Upload with no file → 400
-POST {{baseUrl}}/media
+POST {{baseUrl}}/albums/{{albumId}}/media
 Content-Type: multipart/form-data; boundary=----KeepsakeBoundary
 
 ------KeepsakeBoundary
@@ -44,8 +67,22 @@ Content-Disposition: form-data; name="title"
 no file here
 ------KeepsakeBoundary--
 
+### Get one media item
+GET {{baseUrl}}/media/{{mediaId}}
+
+### Delete a media item (and its file)
+DELETE {{baseUrl}}/media/{{mediaId}}
+
+### ---------------- Errors ----------------
+
+### Unknown album → 404
+GET {{baseUrl}}/albums/does-not-exist
+
+### Unknown route → 404 from the notFound middleware
+GET {{baseUrl}}/nope
+
 ### Invalid JSON body → 400 from express.json()
-POST {{baseUrl}}/media
+POST {{baseUrl}}/albums
 Content-Type: application/json
 
-{ "title": "broken json",
+{ "name": "broken json",

@@ -26,6 +26,8 @@ export function errorHandler(err, req, res, next) {
     error: {
       // …but never leak internal details of a 500 to the client.
       message: isServerError ? 'Internal server error' : err.message,
+      // Extra info for the client, e.g. validation errors per field.
+      ...(!isServerError && err.details && { details: err.details }),
       // In development it's handy to see the stack trace in the response.
       ...(config.nodeEnv === 'development' && { stack: err.stack }),
     },

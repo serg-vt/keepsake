@@ -52,7 +52,7 @@ says **what** must be built. Each stage lists the requirement IDs it delivers.
 
 ---
 
-## Stage 3 — Database: albums & media
+## Stage 3 — Database: albums & media ✅
 
 **Delivers:** ALB-1 (name + count only), ALB-2 … ALB-5, MED-1, MED-2, not yet tied to users.
 
@@ -64,7 +64,8 @@ says **what** must be built. Each stage lists the requirement IDs it delivers.
 - Endpoints: albums CRUD (`/api/albums`), upload into an album, list media of an album, delete media
 - Main page lists albums with name + media count (empty albums too), newest first
 - Request validation (e.g. `zod`)
-- Code split into layers: routes → services → data access
+- Code split into layers: routes → services → data access (repositories)
+- React: `react-router` (pulled forward from Stage 4), album list page and album page
 
 **Node concepts:** SQL & parameterised queries (SQL injection), migrations, transactions
 (delete album + its files), layered architecture, validation.
@@ -88,7 +89,7 @@ and the owner's display name on the main page (ALB-1).
 - `req.user` populated by an auth middleware; `requireAuth` in front of **every** route except the
   guest pages, including `/uploads` (AUTH-6); `requireAdmin` for admin routes
 - Rate limiting on login/registration
-- React: `react-router`, login & registration pages, "who am I" state (`GET /api/auth/me`)
+- React: login & registration pages, "who am I" state (`GET /api/auth/me`)
 
 **Node concepts:** CLI scripts, cookies, sessions vs. JWT, hashing, secure random tokens, auth middleware.
 

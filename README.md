@@ -9,22 +9,35 @@ A personal photo & video library: upload your media and let others browse it.
 
 | Part     | Tech                                   |
 | -------- | -------------------------------------- |
-| Frontend | React 19 + Vite                        |
+| Frontend | React 19 + Vite, React Router          |
 | Backend  | Node.js 22 + Express 5 (ES modules)    |
+| Database | SQLite via built-in `node:sqlite`      |
+| Uploads  | `multer`, files stored on disk         |
+| Validation | `zod`                                |
 | Tooling  | npm workspaces, `concurrently`         |
 
 ## Project structure
 
 ```
 keepsake/
-├── client/            React app (Vite)
+├── client/                React app (Vite)
 │   └── src/
-├── server/            Express API
+│       ├── api.js         all calls to the backend
+│       ├── pages/         one component per URL (routes in App.jsx)
+│       └── components/    reusable pieces
+├── server/                Express API
+│   ├── requests.http      example API requests (VS Code REST Client)
+│   ├── data/              SQLite database file (git-ignored, created on start)
+│   ├── uploads/           uploaded files (git-ignored, created on start)
 │   └── src/
-│       ├── index.js   entry point — starts the HTTP server
-│       ├── app.js     builds the Express app (middleware + routes)
-│       ├── config.js  reads environment variables
-│       └── routes/    one file per group of endpoints
+│       ├── index.js       entry point — runs migrations, starts the HTTP server
+│       ├── app.js         builds the Express app (middleware + routes)
+│       ├── config.js      reads environment variables
+│       ├── routes/        HTTP layer: read request → call service → send response
+│       ├── services/      business rules (e.g. deleting an album deletes its files)
+│       ├── repositories/  data access: the only place with SQL
+│       ├── db/            connection, migration runner, migrations/*.sql
+│       └── middleware/    logging, validation, uploads, 404 & error handling
 ├── docs/
 │   ├── REQUIREMENTS.md  what the app must do (feature IDs)
 │   └── ROADMAP.md       staged learning/build plan
@@ -41,7 +54,11 @@ cp server/.env.example server/.env   # optional — defaults work without it
 npm run dev                          # starts API (:3000) and web app (:5173)
 ```
 
-Open http://localhost:5173 — the page should show **Backend status: Connected**.
+Open http://localhost:5173 and create your first album. The database and the
+uploads folder are created automatically on first start.
+
+To start over with an empty library, stop the server and delete `server/data/`
+and `server/uploads/`.
 
 ## Scripts (run from the repo root)
 
@@ -56,5 +73,11 @@ Open http://localhost:5173 — the page should show **Backend status: Connected*
 ## How the pieces talk
 
 In development the React app (port 5173) calls `fetch('/api/...')`. Vite's dev
-server proxies anything under `/api` to Express on port 3000 (see
-`client/vite.config.js`), so no CORS setup is needed.
+server proxies anything under `/api` and `/uploads` to Express on port 3000
+(see `client/vite.config.js`), so no CORS setup is needed.
+
+Inside the server, a request flows through three layers:
+
+```
+routes/  (HTTP)  →  services/  (rules)  →  repositories/  (SQL)  →  SQLite
+```

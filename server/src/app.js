@@ -3,6 +3,7 @@ import { config } from './config.js'
 import { requestLogger } from './middleware/requestLogger.js'
 import { notFound } from './middleware/notFound.js'
 import { errorHandler } from './middleware/errorHandler.js'
+import { albumsRouter } from './routes/albums.js'
 import { healthRouter } from './routes/health.js'
 import { mediaRouter } from './routes/media.js'
 
@@ -23,6 +24,7 @@ export function createApp() {
 
   // 2. Routes — all API routes live under /api
   app.use('/api/health', healthRouter)
+  app.use('/api/albums', albumsRouter)
   app.use('/api/media', mediaRouter)
 
   // Serve the uploaded files themselves, e.g. GET /uploads/<id>.jpg.

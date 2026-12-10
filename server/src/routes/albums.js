@@ -1,0 +1,70 @@
+import { Router } from 'express'
+import { z } from 'zod'
+import { HttpError } from '../errors.js'
+import { uploadSingle } from '../middleware/upload.js'
+import { validateBody } from '../middleware/validate.js'
+import * as albumsService from '../services/albumsService.js'
+import * as mediaService from '../services/mediaService.js'
+
+export const albumsRouter = Router()
+
+// What a valid album body looks like. zod checks AND cleans it:
+// .trim() removes surrounding spaces, so "   " becomes "" and fails min(1).
+const albumBody = z.object({
+  name: z.string().trim().min(1, 'Album name is required').max(100, 'Album name is too long (max 100)'),
+})
+
+// Routes stay thin: read the request, call a service, send the response.
+// The rules live in the services; the SQL lives in the repositories.
+
+// GET /api/albums — all albums with their media count, newest first.
+albumsRouter.get('/', (req, res) => {
+  res.json({ items: albumsService.listAlbums() })
+})
+
+// POST /api/albums — create an album. Body: { "name": "Holidays" }
+albumsRouter.post('/', validateBody(albumBody), (req, res) => {
+  const album = albumsService.createAlbum(req.body)
+  res.status(201).json(album)
+})
+
+// GET /api/albums/:albumId — one album.
+albumsRouter.get('/:albumId', (req, res) => {
+  res.json(albumsService.getAlbum(req.params.albumId))
+})
+
+// PATCH /api/albums/:albumId — rename. PATCH = "change part of a resource"
+// (PUT would mean "replace the whole thing").
+albumsRouter.patch('/:albumId', validateBody(albumBody), (req, res) => {
+  res.json(albumsService.renameAlbum(req.params.albumId, req.body))
+})
+
+// DELETE /api/albums/:albumId — delete the album, its media and their files.
+albumsRouter.delete('/:albumId', async (req, res) => {
+  await albumsService.deleteAlbum(req.params.albumId)
+  res.status(204).end()
+})
+
+// GET /api/albums/:albumId/media — the album's media, in upload order.
+albumsRouter.get('/:albumId/media', (req, res) => {
+  res.json({ items: mediaService.listAlbumMedia(req.params.albumId) })
+})
+
+// Checks the album exists BEFORE multer starts saving the upload — no point
+// receiving a 500 MB video for an album that isn't there. (A synchronous
+// throw inside middleware is caught by Express and sent to the error handler.)
+function requireAlbum(req, res, next) {
+  albumsService.getAlbum(req.params.albumId)
+  next()
+}
+
+// POST /api/albums/:albumId/media — upload one file (form field "file")
+// into the album. Media can only be uploaded into an album (MED-1).
+albumsRouter.post('/:albumId/media', requireAlbum, uploadSingle('file'), async (req, res) => {
+  if (!req.file) {
+    throw new HttpError(400, 'No file uploaded (expected form field "file")')
+  }
+
+  const media = await mediaService.addUploadedMedia(req.params.albumId, req.file)
+  res.status(201).json(media)
+})
