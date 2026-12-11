@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { validateUuidParam } from '../middleware/validate.js'
 import * as mediaService from '../services/mediaService.js'
 
 export const mediaRouter = Router()
@@ -6,12 +7,15 @@ export const mediaRouter = Router()
 // Media is listed and uploaded through its album (/api/albums/:albumId/media).
 // These routes work on a single media item by its own id.
 
+// Every route below with :id first checks it looks like a UUID.
+mediaRouter.param('id', validateUuidParam)
+
 // GET /api/media/:id — one media item.
 // `:id` is a route parameter; its value is available as req.params.id.
 // If it doesn't exist, the service throws HttpError(404) and Express hands
 // it to the error handler.
-mediaRouter.get('/:id', (req, res) => {
-  res.json(mediaService.getMedia(req.params.id))
+mediaRouter.get('/:id', async (req, res) => {
+  res.json(await mediaService.getMedia(req.params.id))
 })
 
 // DELETE /api/media/:id — remove an item from its album and delete its file.

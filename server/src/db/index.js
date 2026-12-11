@@ -1,45 +1,40 @@
-import { mkdirSync } from 'node:fs'
-import path from 'node:path'
-import { DatabaseSync } from 'node:sqlite'
+import pg from 'pg'
 import { config } from '../config.js'
 
-// SQLite stores the whole database in ONE file. There's no separate
-// database server to install or start — perfect for local development.
+// PostgreSQL runs as a separate server (in Docker locally). We talk to it
+// over the network with the `pg` driver, so every query is ASYNC:
+//   const { rows } = await pool.query('SELECT …', [values])
 //
-// `node:sqlite` is built into Node (22.13+). Its API is synchronous
-// ("DatabaseSync"): a query blocks until it's done. That sounds bad for
-// Node, but SQLite queries on a local file take microseconds, so it's the
-// simplest correct choice. A network database like PostgreSQL would use an
-// async API instead.
+// A Pool keeps a few connections open and lends one to each query, instead
+// of opening a new connection (slow) every time.
+export const pool = new pg.Pool({ connectionString: config.databaseUrl })
 
-let db
-
-// Open the database (once) and return the connection.
-export function getDb() {
-  if (!db) {
-    mkdirSync(path.dirname(config.dbFile), { recursive: true })
-    db = new DatabaseSync(config.dbFile)
-
-    // SQLite doesn't enforce foreign keys unless you ask, per connection.
-    // Without this, ON DELETE CASCADE and REFERENCES would silently do nothing.
-    db.exec('PRAGMA foreign_keys = ON')
-    // WAL mode: readers don't block writers. Recommended for web apps.
-    db.exec('PRAGMA journal_mode = WAL')
-  }
-  return db
-}
+// Without this, an idle connection that drops (e.g. the database restarts)
+// would emit an unhandled 'error' event and crash the whole server.
+pool.on('error', (err) => {
+  console.error('[db] idle connection error:', err.message)
+})
 
 // Run `fn` inside a transaction: either ALL its changes are saved, or —
 // if it throws — NONE of them are (ROLLBACK undoes everything since BEGIN).
-export function transaction(fn) {
-  const conn = getDb()
-  conn.exec('BEGIN')
+//
+// A transaction must run on ONE connection, so we check out a dedicated
+// client from the pool and pass it to `fn`. Every query that belongs to the
+// transaction must use that client, not the pool — that's why repository
+// functions accept an optional `db` argument.
+export async function transaction(fn) {
+  const client = await pool.connect()
   try {
-    const result = fn()
-    conn.exec('COMMIT')
+    await client.query('BEGIN')
+    const result = await fn(client)
+    await client.query('COMMIT')
     return result
   } catch (err) {
-    conn.exec('ROLLBACK')
+    await client.query('ROLLBACK')
     throw err
+  } finally {
+    // ALWAYS give the connection back, success or failure — otherwise the
+    // pool slowly runs out of connections and the app hangs.
+    client.release()
   }
 }

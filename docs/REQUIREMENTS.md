@@ -126,7 +126,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | NFR-1 | Passwords are stored only as slow, salted hashes (argon2 or bcrypt), never in plain text.                    | ⬜     |
 | NFR-2 | Every permission check happens **on the server**. Hiding a button in the UI is a convenience, not security.   | ⬜     |
 | NFR-3 | Login, registration, password reset and "resend verification" are rate-limited to slow down abuse.           | ⬜     |
-| NFR-4 | Runs locally with `npm run dev` and no external services; must later be deployable publicly.                 | ✅     |
+| NFR-4 | Runs locally with `npm run dev`. The only local dependency besides Node.js is Docker, which runs the database automatically; no external (online) services. Must later be deployable publicly. | ✅ |
 | NFR-5 | **Emails in development** are not really sent: they are printed to the server console (or caught by a local mail viewer), so NFR-4 still holds. In production they go through an email provider (SMTP). | ⬜ |
 | NFR-6 | Invite, verification and reset links contain long random tokens. The database stores only a **hash** of each token, so a leaked database can't be used to register, verify or reset passwords. | ⬜ |
 
@@ -176,3 +176,4 @@ Answers to earlier questions, kept so we remember *why* things are the way they 
 | 2026-12-09 | Default cover is the **oldest photo**; videos are skipped until FUT-5. Empty albums show a **"NO MEDIA"** placeholder (ALB-7). |
 | 2026-12-09 | Link lifetimes: email verification **8 hours**, password reset **30 minutes** (AUTH-8, AUTH-9).                 |
 | 2026-12-09 | Albums with **only videos** show a **video icon** placeholder until video covers are implemented (ALB-7, FUT-5). |
+| 2026-12-11 | Database: **PostgreSQL** instead of SQLite. SQLite would handle the load, but PostgreSQL is easier to host (managed databases with backups), handles case-insensitive uniqueness properly (AUTH-2), and is the industry standard. Runs locally in **Docker** (NFR-4 updated). |

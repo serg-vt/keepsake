@@ -23,3 +23,18 @@ export function validateBody(schema) {
     next()
   }
 }
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+// For router.param(): runs whenever a route has that parameter, e.g.
+//   albumsRouter.param('albumId', validateUuidParam)
+//
+// Our ids are UUIDs. PostgreSQL rejects anything else with an error
+// ("invalid input syntax for type uuid"), which would become a 500.
+// An id that isn't even a UUID can't belong to anything, so it's a 404.
+export function validateUuidParam(req, res, next, value, name) {
+  if (!UUID_PATTERN.test(value)) {
+    return next(new HttpError(404, `Not found: invalid ${name} "${value}"`))
+  }
+  next()
+}

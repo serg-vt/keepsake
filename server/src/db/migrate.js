@@ -1,6 +1,6 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { getDb, transaction } from './index.js'
+import { pool, transaction } from './index.js'
 
 // A tiny migration runner.
 //
@@ -18,39 +18,32 @@ import { getDb, transaction } from './index.js'
 
 const migrationsDir = path.join(import.meta.dirname, 'migrations')
 
-export function migrate() {
-  const db = getDb()
-
-  db.exec(`
+export async function migrate() {
+  await pool.query(`
     CREATE TABLE IF NOT EXISTS schema_migrations (
       version    TEXT PRIMARY KEY,
-      applied_at TEXT NOT NULL
+      applied_at TIMESTAMPTZ NOT NULL DEFAULT now()
     )
   `)
 
-  const applied = new Set(
-    db.prepare('SELECT version FROM schema_migrations').all().map((row) => row.version),
-  )
+  const { rows } = await pool.query('SELECT version FROM schema_migrations')
+  const applied = new Set(rows.map((row) => row.version))
 
   // File names start with a zero-padded number, so sorting them as
   // strings gives the right order.
-  const files = readdirSync(migrationsDir)
-    .filter((name) => name.endsWith('.sql'))
-    .sort()
+  const files = (await readdir(migrationsDir)).filter((name) => name.endsWith('.sql')).sort()
 
   for (const file of files) {
     if (applied.has(file)) continue
 
-    const sql = readFileSync(path.join(migrationsDir, file), 'utf8')
+    const sql = await readFile(path.join(migrationsDir, file), 'utf8')
 
-    // Apply the migration and record it in ONE transaction: if the SQL
-    // fails halfway, nothing is changed and it isn't marked as applied.
-    transaction(() => {
-      db.exec(sql)
-      db.prepare('INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)').run(
-        file,
-        new Date().toISOString(),
-      )
+    // Apply the migration and record it in ONE transaction. PostgreSQL can
+    // even roll back CREATE TABLE / ALTER TABLE, so if the SQL fails halfway,
+    // nothing is changed and the file isn't marked as applied.
+    await transaction(async (client) => {
+      await client.query(sql) // a query without parameters may contain several statements
+      await client.query('INSERT INTO schema_migrations (version) VALUES ($1)', [file])
     })
 
     console.log(`[db] applied migration ${file}`)

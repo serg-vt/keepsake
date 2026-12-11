@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto'
 import { transaction } from '../db/index.js'
 import { HttpError } from '../errors.js'
 import * as albumsRepo from '../repositories/albumsRepository.js'
@@ -14,36 +13,41 @@ import { deleteFile } from '../storage.js'
 // Services know nothing about HTTP requests, so the same function could be
 // reused by a command-line script or a test. They do throw HttpError for
 // "not found"-style failures, which is a pragmatic shortcut.
+//
+// Database calls are async now (PostgreSQL is a separate server), so
+// every service function that touches the database is async too.
 
 export function listAlbums() {
   return albumsRepo.listAlbums()
 }
 
-export function getAlbum(id) {
-  const album = albumsRepo.findAlbumById(id)
+export async function getAlbum(id) {
+  const album = await albumsRepo.findAlbumById(id)
   if (!album) throw new HttpError(404, `Album ${id} not found`)
   return album
 }
 
 export function createAlbum({ name }) {
-  const id = randomUUID()
-  albumsRepo.insertAlbum({ id, name, createdAt: new Date().toISOString() })
-  return getAlbum(id)
+  return albumsRepo.insertAlbum({ name })
 }
 
-export function renameAlbum(id, { name }) {
-  const changes = albumsRepo.updateAlbumName(id, name)
+export async function renameAlbum(id, { name }) {
+  const changes = await albumsRepo.updateAlbumName(id, name)
   if (changes === 0) throw new HttpError(404, `Album ${id} not found`)
   return getAlbum(id)
 }
 
 export async function deleteAlbum(id) {
-  // 1. Database first, inside a transaction: read the file names and delete
-  //    the rows as ONE unit, so a file uploaded in between can't be missed.
-  const filenames = transaction(() => {
-    const names = mediaRepo.listFilenamesByAlbum(id)
-    const changes = albumsRepo.deleteAlbum(id) // media rows go via CASCADE
-    if (changes === 0) throw new HttpError(404, `Album ${id} not found`)
+  // 1. Database first, inside a transaction (all queries use `client`):
+  //    lock the album so no upload can sneak in, collect its file names,
+  //    then delete it. Without the lock, a file uploaded between the
+  //    SELECT and the DELETE would lose its row but keep its file.
+  const filenames = await transaction(async (client) => {
+    const exists = await albumsRepo.lockAlbum(id, client)
+    if (!exists) throw new HttpError(404, `Album ${id} not found`)
+
+    const names = await mediaRepo.listFilenamesByAlbum(id, client)
+    await albumsRepo.deleteAlbum(id, client) // media rows go via CASCADE
     return names
   })
 

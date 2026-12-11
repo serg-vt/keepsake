@@ -58,7 +58,7 @@ says **what** must be built. Each stage lists the requirement IDs it delivers.
 
 **Goal:** replace the "uploads folder as database" with a real database, and put media into albums.
 
-- SQLite database (`node:sqlite` built-in, or `better-sqlite3`)
+- SQLite database (`node:sqlite` built-in), replaced by PostgreSQL in Stage 3.5
 - Tables `albums` and `media` (media belongs to an album; keeps original file name)
 - A small migration runner: numbered `.sql` files applied in order
 - Endpoints: albums CRUD (`/api/albums`), upload into an album, list media of an album, delete media
@@ -69,6 +69,21 @@ says **what** must be built. Each stage lists the requirement IDs it delivers.
 
 **Node concepts:** SQL & parameterised queries (SQL injection), migrations, transactions
 (delete album + its files), layered architecture, validation.
+
+---
+
+## Stage 3.5 — Switch to PostgreSQL ✅
+
+**Goal:** use the database we'll run in production, while the switch is still cheap.
+
+- PostgreSQL 18 in Docker (`docker-compose.yml`); `npm run dev` starts it automatically
+- `pg` driver with a connection pool; repositories and services become `async`
+- Migration rewritten for PostgreSQL types (`UUID`, `TIMESTAMPTZ`, `BIGINT`) with database-generated ids and timestamps
+- `RETURNING`, row locks (`SELECT … FOR UPDATE`) while deleting an album
+- Non-UUID ids answer 404 (`router.param`); graceful shutdown closes the pool
+
+**Node concepts:** async database access, connection pools, transactions on one connection,
+PostgreSQL error codes, `SIGINT`/`SIGTERM` handling. **Tools:** Docker, Docker Compose, `psql`.
 
 ---
 
@@ -196,10 +211,10 @@ streaming files manually (`fs.createReadStream`, Range headers), cleaning up fil
 - Express serves the built React app in production
 - Security headers (`helmet`), secure cookies, HTTPS
 - Real email provider (SMTP) with SPF/DKIM set up so emails don't land in spam
-- Dockerfile + docker-compose
+- Dockerfile for the app (the database already runs in Docker since Stage 3.5)
 - Move storage to object storage (S3-compatible, e.g. Cloudflare R2) behind a small storage interface
-- Move DB to PostgreSQL if needed
-- Pick a host (Fly.io, Render, Railway, a VPS…), backups
+- Managed PostgreSQL from the host, with automatic backups
+- Pick a host (Fly.io, Render, Railway, a VPS…)
 
 ---
 

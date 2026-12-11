@@ -2,22 +2,25 @@
 -- (Owners/users are added in a later migration, Stage 4.)
 
 CREATE TABLE albums (
-  id         TEXT PRIMARY KEY,           -- random UUID (not guessable, unlike 1, 2, 3…)
+  -- UUID is a real type in PostgreSQL. gen_random_uuid() lets the DATABASE
+  -- generate a random id (not guessable, unlike 1, 2, 3…).
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name       TEXT NOT NULL,
-  created_at TEXT NOT NULL               -- ISO 8601 timestamp, e.g. 2026-12-10T09:30:00.000Z
+  -- TIMESTAMPTZ = timestamp with time zone, stored as UTC. now() = current time.
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE TABLE media (
-  id            TEXT PRIMARY KEY,
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   -- REFERENCES = foreign key: album_id must be the id of an existing album.
   -- ON DELETE CASCADE: deleting an album automatically deletes its media rows.
-  album_id      TEXT NOT NULL REFERENCES albums (id) ON DELETE CASCADE,
+  album_id      UUID NOT NULL REFERENCES albums (id) ON DELETE CASCADE,
   type          TEXT NOT NULL CHECK (type IN ('image', 'video')),
   filename      TEXT NOT NULL UNIQUE,    -- the file's name on disk: <uuid>.<ext>
   original_name TEXT NOT NULL,           -- the name it had on the uploader's computer
   mime_type     TEXT NOT NULL,
-  size          INTEGER NOT NULL,        -- bytes
-  created_at    TEXT NOT NULL
+  size          BIGINT NOT NULL,         -- bytes; BIGINT because INTEGER stops at ~2 GB
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- An index makes "all media of album X, in upload order" fast,

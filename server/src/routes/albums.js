@@ -2,11 +2,14 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { HttpError } from '../errors.js'
 import { uploadSingle } from '../middleware/upload.js'
-import { validateBody } from '../middleware/validate.js'
+import { validateBody, validateUuidParam } from '../middleware/validate.js'
 import * as albumsService from '../services/albumsService.js'
 import * as mediaService from '../services/mediaService.js'
 
 export const albumsRouter = Router()
+
+// Every route below with :albumId first checks it looks like a UUID.
+albumsRouter.param('albumId', validateUuidParam)
 
 // What a valid album body looks like. zod checks AND cleans it:
 // .trim() removes surrounding spaces, so "   " becomes "" and fails min(1).
@@ -18,25 +21,25 @@ const albumBody = z.object({
 // The rules live in the services; the SQL lives in the repositories.
 
 // GET /api/albums — all albums with their media count, newest first.
-albumsRouter.get('/', (req, res) => {
-  res.json({ items: albumsService.listAlbums() })
+albumsRouter.get('/', async (req, res) => {
+  res.json({ items: await albumsService.listAlbums() })
 })
 
 // POST /api/albums — create an album. Body: { "name": "Holidays" }
-albumsRouter.post('/', validateBody(albumBody), (req, res) => {
-  const album = albumsService.createAlbum(req.body)
+albumsRouter.post('/', validateBody(albumBody), async (req, res) => {
+  const album = await albumsService.createAlbum(req.body)
   res.status(201).json(album)
 })
 
 // GET /api/albums/:albumId — one album.
-albumsRouter.get('/:albumId', (req, res) => {
-  res.json(albumsService.getAlbum(req.params.albumId))
+albumsRouter.get('/:albumId', async (req, res) => {
+  res.json(await albumsService.getAlbum(req.params.albumId))
 })
 
 // PATCH /api/albums/:albumId — rename. PATCH = "change part of a resource"
 // (PUT would mean "replace the whole thing").
-albumsRouter.patch('/:albumId', validateBody(albumBody), (req, res) => {
-  res.json(albumsService.renameAlbum(req.params.albumId, req.body))
+albumsRouter.patch('/:albumId', validateBody(albumBody), async (req, res) => {
+  res.json(await albumsService.renameAlbum(req.params.albumId, req.body))
 })
 
 // DELETE /api/albums/:albumId — delete the album, its media and their files.
@@ -46,15 +49,15 @@ albumsRouter.delete('/:albumId', async (req, res) => {
 })
 
 // GET /api/albums/:albumId/media — the album's media, in upload order.
-albumsRouter.get('/:albumId/media', (req, res) => {
-  res.json({ items: mediaService.listAlbumMedia(req.params.albumId) })
+albumsRouter.get('/:albumId/media', async (req, res) => {
+  res.json({ items: await mediaService.listAlbumMedia(req.params.albumId) })
 })
 
 // Checks the album exists BEFORE multer starts saving the upload — no point
-// receiving a 500 MB video for an album that isn't there. (A synchronous
-// throw inside middleware is caught by Express and sent to the error handler.)
-function requireAlbum(req, res, next) {
-  albumsService.getAlbum(req.params.albumId)
+// receiving a 500 MB video for an album that isn't there. In Express 5 an
+// async middleware that throws is handled just like an async route.
+async function requireAlbum(req, res, next) {
+  await albumsService.getAlbum(req.params.albumId)
   next()
 }
 

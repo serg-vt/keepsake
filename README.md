@@ -11,7 +11,7 @@ A personal photo & video library: upload your media and let others browse it.
 | -------- | -------------------------------------- |
 | Frontend | React 19 + Vite, React Router          |
 | Backend  | Node.js 22 + Express 5 (ES modules)    |
-| Database | SQLite via built-in `node:sqlite`      |
+| Database | PostgreSQL 18 (in Docker), `pg` driver |
 | Uploads  | `multer`, files stored on disk         |
 | Validation | `zod`                                |
 | Tooling  | npm workspaces, `concurrently`         |
@@ -27,7 +27,6 @@ keepsake/
 │       └── components/    reusable pieces
 ├── server/                Express API
 │   ├── requests.http      example API requests (VS Code REST Client)
-│   ├── data/              SQLite database file (git-ignored, created on start)
 │   ├── uploads/           uploaded files (git-ignored, created on start)
 │   └── src/
 │       ├── index.js       entry point — runs migrations, starts the HTTP server
@@ -41,24 +40,25 @@ keepsake/
 ├── docs/
 │   ├── REQUIREMENTS.md  what the app must do (feature IDs)
 │   └── ROADMAP.md       staged learning/build plan
-└── package.json       root — workspaces & shared scripts
+├── docker-compose.yml   local PostgreSQL
+└── package.json         root — workspaces & shared scripts
 ```
 
 ## Getting started
 
-Requirements: **Node.js 22+**.
+Requirements: **Node.js 22+** and **Docker Desktop** (running).
 
 ```bash
 npm install                          # installs deps for root, server and client
 cp server/.env.example server/.env   # optional — defaults work without it
-npm run dev                          # starts API (:3000) and web app (:5173)
+npm run dev                          # starts PostgreSQL (Docker), API (:3000) and web app (:5173)
 ```
 
-Open http://localhost:5173 and create your first album. The database and the
-uploads folder are created automatically on first start.
+Open http://localhost:5173 and create your first album. The database tables
+(migrations) and the uploads folder are created automatically on start.
 
-To start over with an empty library, stop the server and delete `server/data/`
-and `server/uploads/`.
+To start over with an empty library: stop the server, run `npm run db:reset`,
+and delete `server/uploads/`.
 
 ## Scripts (run from the repo root)
 
@@ -69,6 +69,10 @@ and `server/uploads/`.
 | `npm run dev:client` | Run only the React dev server                  |
 | `npm run build`      | Build the client for production into `client/dist` |
 | `npm start`          | Run the API without file watching              |
+| `npm run db:up`      | Start PostgreSQL in Docker (also runs automatically before `npm run dev`) |
+| `npm run db:down`    | Stop PostgreSQL (data is kept)                 |
+| `npm run db:psql`    | Open a SQL console (`\dt` lists tables, `\q` quits) |
+| `npm run db:reset`   | **Delete all data** and start an empty database |
 
 ## How the pieces talk
 
@@ -79,5 +83,5 @@ server proxies anything under `/api` and `/uploads` to Express on port 3000
 Inside the server, a request flows through three layers:
 
 ```
-routes/  (HTTP)  →  services/  (rules)  →  repositories/  (SQL)  →  SQLite
+routes/  (HTTP)  →  services/  (rules)  →  repositories/  (SQL)  →  PostgreSQL
 ```

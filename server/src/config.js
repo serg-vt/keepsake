@@ -17,8 +17,9 @@ export const config = {
   // path.resolve() leaves an absolute path unchanged.
   uploadsDir: path.resolve(serverRoot, process.env.UPLOADS_DIR || 'uploads'),
 
-  // SQLite database file (created automatically). Same resolving rules.
-  dbFile: path.resolve(serverRoot, process.env.DB_FILE || 'data/keepsake.db'),
+  // PostgreSQL connection string: postgres://user:password@host:port/database
+  // The default matches docker-compose.yml, so local development needs no setup.
+  databaseUrl: process.env.DATABASE_URL || 'postgres://keepsake:keepsake@localhost:5432/keepsake',
 
   // Largest accepted upload, in megabytes.
   maxUploadMb: Number(process.env.MAX_UPLOAD_MB) || 500,

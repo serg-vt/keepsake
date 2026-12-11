@@ -1,0 +1,32 @@
+# Local development services. Start with:  npm run db:up
+#
+# Docker Compose reads this file and runs each "service" in its own
+# container. The first `up` downloads the postgres image automatically.
+
+services:
+  db:
+    image: postgres:18-alpine # PostgreSQL 18 on a small Alpine Linux base
+    restart: unless-stopped # start again after a reboot / Docker restart
+    environment:
+      # Creates this user + database on the very first start.
+      # Fine for local development ONLY — production uses real secrets.
+      POSTGRES_USER: keepsake
+      POSTGRES_PASSWORD: keepsake
+      POSTGRES_DB: keepsake
+    ports:
+      # host:container. "127.0.0.1:" means only this computer can connect,
+      # not other devices on your network.
+      - '127.0.0.1:5432:5432'
+    volumes:
+      # A named volume keeps the data when the container is removed or
+      # recreated. (PostgreSQL 18+ images store data under /var/lib/postgresql.)
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      # Lets `docker compose up --wait` wait until the database accepts connections.
+      test: ['CMD-SHELL', 'pg_isready -U keepsake -d keepsake']
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  pgdata:
