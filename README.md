@@ -28,6 +28,7 @@ keepsake/
 ├── server/                Express API
 │   ├── requests.http      example API requests (VS Code REST Client)
 │   ├── uploads/           uploaded files (git-ignored, created on start)
+│   ├── scripts/           command-line tools (create-admin)
 │   └── src/
 │       ├── index.js       entry point — runs migrations, starts the HTTP server
 │       ├── app.js         builds the Express app (middleware + routes)
@@ -36,7 +37,9 @@ keepsake/
 │       ├── services/      business rules (e.g. deleting an album deletes its files)
 │       ├── repositories/  data access: the only place with SQL
 │       ├── db/            connection, migration runner, migrations/*.sql
-│       └── middleware/    logging, validation, uploads, 404 & error handling
+│       ├── security/      password hashing (scrypt), random tokens
+│       ├── validation/    shared zod rules (e.g. user fields)
+│       └── middleware/    auth, logging, validation, uploads, 404 & error handling
 ├── docs/
 │   ├── REQUIREMENTS.md  what the app must do (feature IDs)
 │   └── ROADMAP.md       staged learning/build plan
@@ -52,6 +55,7 @@ Requirements: **Node.js 22+** and **Docker Desktop** (running).
 npm install                          # installs deps for root, server and client
 cp server/.env.example server/.env   # optional — defaults work without it
 npm run dev                          # starts PostgreSQL (Docker), API (:3000) and web app (:5173)
+npm run create-admin                 # once: create your admin account (in a second terminal)
 ```
 
 Open http://localhost:5173 and create your first album. The database tables
@@ -73,6 +77,7 @@ and delete `server/uploads/`.
 | `npm run db:down`    | Stop PostgreSQL (data is kept)                 |
 | `npm run db:psql`    | Open a SQL console (`\dt` lists tables, `\q` quits) |
 | `npm run db:reset`   | **Delete all data** and start an empty database |
+| `npm run create-admin` | Create an admin account (asks for email, username, password) |
 
 ## How the pieces talk
 

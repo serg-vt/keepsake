@@ -11,6 +11,30 @@
 ### Health check
 GET {{baseUrl}}/health
 
+### ---------------- Auth ----------------
+# REST Client remembers cookies like a browser: after "Log in", the
+# following requests are sent with the session cookie automatically.
+# Create an account first with:  npm run create-admin
+
+### Who am I? → 401 before logging in
+GET {{baseUrl}}/auth/me
+
+### Log in (use the email + password you gave create-admin)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@example.com", "password": "REPLACE-WITH-YOUR-PASSWORD" }
+
+### Log in with a wrong password → 401 "Invalid email or password"
+# Try it 10+ times to see the rate limit (429).
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@example.com", "password": "wrong-password" }
+
+### Log out
+POST {{baseUrl}}/auth/logout
+
 ### ---------------- Albums ----------------
 
 ### List albums (newest first, with media count)

@@ -21,6 +21,9 @@ export const config = {
   // The default matches docker-compose.yml, so local development needs no setup.
   databaseUrl: process.env.DATABASE_URL || 'postgres://keepsake:keepsake@localhost:5432/keepsake',
 
+  // How long a login lasts before the user must log in again.
+  sessionTtlDays: Number(process.env.SESSION_TTL_DAYS) || 30,
+
   // Largest accepted upload, in megabytes.
   maxUploadMb: Number(process.env.MAX_UPLOAD_MB) || 500,
 }

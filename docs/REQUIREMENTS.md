@@ -38,12 +38,12 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | ID      | Requirement                                                                                                         | Status |
 | ------- | ------------------------------------------------------------------------------------------------------------------- | ------ |
 | AUTH-1  | A guest with a **valid invite link** can register with: **email** (required), **username** (required), **display name** (optional), **password** (required). Without an invite, registration is not possible. | ⬜ |
-| AUTH-2  | Emails are unique, and usernames are unique. Both are compared case-insensitively (`Anna` = `anna`).               | ⬜      |
-| AUTH-3  | A registered user logs in with **email + password**, and can log out.                                               | ⬜     |
-| AUTH-4  | A user stays logged in across page reloads (session), until they log out or the session expires.                    | ⬜     |
-| AUTH-5  | A failed login shows a generic "invalid email or password" message that doesn't reveal which of the two was wrong.  | ⬜     |
+| AUTH-2  | Emails are unique, and usernames are unique. Both are compared case-insensitively (`Anna` = `anna`).               | ✅      |
+| AUTH-3  | A registered user logs in with **email + password**, and can log out.                                               | 🟨     |
+| AUTH-4  | A user stays logged in across page reloads (session), until they log out or the session expires.                    | 🟨     |
+| AUTH-5  | A failed login shows a generic "invalid email or password" message that doesn't reveal which of the two was wrong.  | 🟨     |
 | AUTH-6  | **All content requires login.** Guests can only see the login, registration, email-verification and password-reset pages; everything else answers "not logged in" (401), media files included. | ⬜ |
-| AUTH-7  | Input rules: username 3–32 characters (letters, digits, `.`, `_`, `-`); display name 1–32 characters; password at least 8 characters; email must be a valid email address. | ⬜ |
+| AUTH-7  | Input rules: username 3–32 characters (letters, digits, `.`, `_`, `-`); display name 1–32 characters; password at least 8 characters; email must be a valid email address. | 🟨     |
 | AUTH-8  | **Email verification:** after registering, the user gets an email with a verification link and **can't log in until they click it**. The link expires after **8 hours**; the user can request a new one. | ⬜ |
 | AUTH-9  | **Password reset:** on "Forgot password", the user enters their email and receives a reset link (single-use, expires after **30 minutes**). The page shows the same message whether or not the email exists, so it can't be used to find out who has an account. | ⬜ |
 | AUTH-10 | After a password reset, all the user's existing sessions are logged out.                                            | ⬜     |
@@ -109,7 +109,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 
 | ID    | Requirement                                                                                                     | Status |
 | ----- | --------------------------------------------------------------------------------------------------------------- | ------ |
-| ADM-1 | Users have a **role**: `user` or `admin`. The first admin is created with a **command-line script** on the server (`npm run create-admin`); there is no way to become admin through the website. The script asks for the password at a hidden prompt (never as a command argument, so it doesn't end up in shell history), marks the account as email-verified, and refuses to overwrite an existing account. | ⬜ |
+| ADM-1 | Users have a **role**: `user` or `admin`. The first admin is created with a **command-line script** on the server (`npm run create-admin`); there is no way to become admin through the website. The script asks for the password at a hidden prompt (never as a command argument, so it doesn't end up in shell history), marks the account as email-verified, and refuses to overwrite an existing account. | ✅ |
 | ADM-2 | An admin has an admin page with invites (INV) and moderation tools.                                             | ⬜     |
 | ADM-3 | An admin can see **all** albums and media, including private ones, so that any content can be moderated.       | ⬜     |
 | ADM-4 | An admin can **hide** any album: it disappears for everyone except its owner and admins, and the owner can't make it visible again until an admin un-hides it. The owner sees it marked as "hidden by admin". | ⬜ |
@@ -123,9 +123,9 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 
 | ID    | Requirement                                                                                                  | Status |
 | ----- | ------------------------------------------------------------------------------------------------------------ | ------ |
-| NFR-1 | Passwords are stored only as slow, salted hashes (argon2 or bcrypt), never in plain text.                    | ⬜     |
+| NFR-1 | Passwords are stored only as slow, salted hashes (scrypt, argon2 or bcrypt), never in plain text.            | ✅     |
 | NFR-2 | Every permission check happens **on the server**. Hiding a button in the UI is a convenience, not security.   | ⬜     |
-| NFR-3 | Login, registration, password reset and "resend verification" are rate-limited to slow down abuse.           | ⬜     |
+| NFR-3 | Login, registration, password reset and "resend verification" are rate-limited to slow down abuse.           | 🟨     |
 | NFR-4 | Runs locally with `npm run dev`. The only local dependency besides Node.js is Docker, which runs the database automatically; no external (online) services. Must later be deployable publicly. | ✅ |
 | NFR-5 | **Emails in development** are not really sent: they are printed to the server console (or caught by a local mail viewer), so NFR-4 still holds. In production they go through an email provider (SMTP). | ⬜ |
 | NFR-6 | Invite, verification and reset links contain long random tokens. The database stores only a **hash** of each token, so a leaked database can't be used to register, verify or reset passwords. | ⬜ |
@@ -177,3 +177,4 @@ Answers to earlier questions, kept so we remember *why* things are the way they 
 | 2026-12-09 | Link lifetimes: email verification **8 hours**, password reset **30 minutes** (AUTH-8, AUTH-9).                 |
 | 2026-12-09 | Albums with **only videos** show a **video icon** placeholder until video covers are implemented (ALB-7, FUT-5). |
 | 2026-12-11 | Database: **PostgreSQL** instead of SQLite. SQLite would handle the load, but PostgreSQL is easier to host (managed databases with backups), handles case-insensitive uniqueness properly (AUTH-2), and is the industry standard. Runs locally in **Docker** (NFR-4 updated). |
+| 2026-12-15 | Password hashing with Node's built-in **scrypt** (OWASP-recommended settings) instead of argon2: argon2 needs a native C++ build, which failed on Windows without Visual Studio Build Tools. scrypt meets NFR-1 with no extra dependency. |

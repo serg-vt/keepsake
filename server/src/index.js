@@ -2,6 +2,7 @@ import { createApp } from './app.js'
 import { config } from './config.js'
 import { pool } from './db/index.js'
 import { migrate } from './db/migrate.js'
+import { getDummyHash } from './security/passwords.js'
 import { ensureUploadsDir } from './storage.js'
 
 // Prepare everything BEFORE accepting requests. ES modules allow `await`
@@ -18,6 +19,9 @@ try {
 }
 // 2. create the uploads folder
 await ensureUploadsDir()
+// 3. prepare the dummy password hash now, so the first login with an unknown
+//    email isn't slower than the others (which would reveal it's unknown)
+await getDummyHash()
 
 const app = createApp()
 

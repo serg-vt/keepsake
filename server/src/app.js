@@ -1,9 +1,12 @@
+import cookieParser from 'cookie-parser'
 import express from 'express'
 import { config } from './config.js'
+import { loadUser } from './middleware/auth.js'
 import { requestLogger } from './middleware/requestLogger.js'
 import { notFound } from './middleware/notFound.js'
 import { errorHandler } from './middleware/errorHandler.js'
 import { albumsRouter } from './routes/albums.js'
+import { authRouter } from './routes/auth.js'
 import { healthRouter } from './routes/health.js'
 import { mediaRouter } from './routes/media.js'
 
@@ -21,9 +24,12 @@ export function createApp() {
   // 1. Global middleware
   app.use(requestLogger)
   app.use(express.json()) // parses JSON bodies into req.body
+  app.use(cookieParser()) // parses the Cookie header into req.cookies
+  app.use(loadUser) // sets req.user from the session cookie (or null)
 
   // 2. Routes — all API routes live under /api
   app.use('/api/health', healthRouter)
+  app.use('/api/auth', authRouter)
   app.use('/api/albums', albumsRouter)
   app.use('/api/media', mediaRouter)
 

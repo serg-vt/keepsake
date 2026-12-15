@@ -94,19 +94,33 @@ and the owner's display name on the main page (ALB-1).
 
 **Goal:** an admin invites people; invited people register and log in with email; nothing is visible without logging in.
 
-- Migration adding a `users` table (`email`, `username`, `display_name`, `password_hash`, `role`)
-  and `albums.owner_id` (a real-world "change the schema" migration)
-- `npm run create-admin` command-line script for the first admin
-- Invites table; admin endpoint + small admin page to create, list and revoke invite links
-- Registration only with a valid invite token; case-insensitive unique email & username; validation per AUTH-7
-- Password hashing with `argon2`; random tokens with `node:crypto`, stored hashed
-- Sessions stored in the DB, session id in an `HttpOnly` cookie
-- `req.user` populated by an auth middleware; `requireAuth` in front of **every** route except the
-  guest pages, including `/uploads` (AUTH-6); `requireAdmin` for admin routes
-- Rate limiting on login/registration
-- React: login & registration pages, "who am I" state (`GET /api/auth/me`)
+Split into three parts:
 
-**Node concepts:** CLI scripts, cookies, sessions vs. JWT, hashing, secure random tokens, auth middleware.
+### 4.1 — Users, sessions & login (backend) ✅
+
+- Migration `002`: `users` (`email`, `username`, `display_name`, `password_hash`, `role`, `email_verified_at`)
+  and `sessions`; case-insensitive unique indexes on `lower(email)` / `lower(username)`
+- Password hashing with built-in `scrypt` (salted, timing-safe comparison); random session tokens
+  with `node:crypto`, only their SHA-256 hash stored
+- `npm run create-admin` command-line script (hidden password prompt)
+- `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`; session cookie (`HttpOnly`, `SameSite=Lax`)
+- `loadUser` middleware sets `req.user`; `requireAuth` / `requireAdmin` ready to use
+- Rate limiting on failed logins; same response time for unknown email and wrong password
+
+### 4.2 — Invites & registration (backend)
+
+- Migration: `invites` table (token hash, expiry, used by, revoked)
+- Admin endpoints to create, list and revoke invite links (`requireAdmin`)
+- Registration only with a valid invite token; validation per AUTH-7; rate limited
+
+### 4.3 — Lock everything down & frontend
+
+- `requireAuth` in front of **every** route except the guest pages, including `/uploads` (AUTH-6)
+- Migration: `albums.owner_id` (a real-world "change the schema" migration); owner's display name on the main page
+- React: login, registration (from invite link) and admin invites pages; "who am I" state (`GET /api/auth/me`); logout
+
+**Node concepts:** CLI scripts, cookies, sessions vs. JWT, password hashing vs. token hashing,
+timing attacks, secure random tokens, auth middleware, rate limiting.
 
 ---
 
