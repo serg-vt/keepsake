@@ -107,7 +107,7 @@ Split into three parts:
 - `loadUser` middleware sets `req.user`; `requireAuth` / `requireAdmin` ready to use
 - Rate limiting on failed logins; same response time for unknown email and wrong password
 
-### 4.2 — Invites & registration (backend)
+### 4.2 — Invites & registration (backend) ✅
 
 - Migration: `invites` table (token hash, expiry, used by, revoked)
 - Admin endpoints to create, list and revoke invite links (`requireAdmin`)

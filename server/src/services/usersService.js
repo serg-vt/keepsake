@@ -1,3 +1,4 @@
+import { pool } from '../db/index.js'
 import { HttpError } from '../errors.js'
 import * as usersRepo from '../repositories/usersRepository.js'
 import { hashPassword } from '../security/passwords.js'
@@ -7,18 +8,26 @@ import { hashPassword } from '../security/passwords.js'
 const UNIQUE_VIOLATION = '23505'
 
 // Create a user. `fields` must already be validated (see validation/userFields.js).
-export async function createUser({ email, username, displayName, password, role = 'user', emailVerified = false }) {
+// Pass `db` (a transaction client) to make it part of a bigger transaction,
+// as registration with an invite does.
+export async function createUser(
+  { email, username, displayName, password, role = 'user', emailVerified = false },
+  db = pool,
+) {
   const passwordHash = await hashPassword(password)
 
   try {
-    return await usersRepo.insertUser({
-      email,
-      username,
-      displayName,
-      passwordHash,
-      role,
-      emailVerifiedAt: emailVerified ? new Date() : null,
-    })
+    return await usersRepo.insertUser(
+      {
+        email,
+        username,
+        displayName,
+        passwordHash,
+        role,
+        emailVerifiedAt: emailVerified ? new Date() : null,
+      },
+      db,
+    )
   } catch (err) {
     // Instead of checking "does this email exist?" first and inserting
     // afterwards (two requests at once could both pass the check), we let

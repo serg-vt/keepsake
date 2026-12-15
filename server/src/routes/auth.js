@@ -1,10 +1,11 @@
 import { Router } from 'express'
-import { rateLimit } from 'express-rate-limit'
 import { z } from 'zod'
-import { HttpError } from '../errors.js'
 import { clearSessionCookie, requireAuth, SESSION_COOKIE, setSessionCookie } from '../middleware/auth.js'
+import { loginLimiter, registerLimiter } from '../middleware/rateLimits.js'
 import { validateBody } from '../middleware/validate.js'
 import * as authService from '../services/authService.js'
+import * as invitesService from '../services/invitesService.js'
+import { displayNameField, emailField, passwordField, usernameField } from '../validation/userFields.js'
 
 export const authRouter = Router()
 
@@ -20,15 +21,22 @@ function toMe(user) {
   }
 }
 
-// Slow down password guessing (NFR-3): at most 10 FAILED logins per
-// 15 minutes from one IP address. Successful logins don't count.
-const loginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 10,
-  skipSuccessfulRequests: true,
-  standardHeaders: 'draft-8', // tells clients when they may try again (RateLimit headers)
-  legacyHeaders: false,
-  handler: (req, res, next) => next(new HttpError(429, 'Too many login attempts. Try again in a few minutes.')),
+// Registration (AUTH-1, AUTH-7): the same field rules as create-admin.
+const registerBody = z.object({
+  invite: z.string().min(1, 'Invite is required'),
+  email: emailField,
+  username: usernameField,
+  displayName: displayNameField,
+  password: passwordField,
+})
+
+// POST /api/auth/register — body: { invite, email, username, displayName?, password }
+// Creates the account and uses up the invite. Doesn't log in: from Stage 5
+// the email must be verified first (AUTH-8), so the app sends people to the
+// login page.
+authRouter.post('/register', registerLimiter, validateBody(registerBody), async (req, res) => {
+  const user = await invitesService.registerWithInvite(req.body)
+  res.status(201).json(toMe(user))
 })
 
 // For login we only check the shape. Email FORMAT rules don't matter here:

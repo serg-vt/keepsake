@@ -35,6 +35,38 @@ Content-Type: application/json
 ### Log out
 POST {{baseUrl}}/auth/logout
 
+### ---------------- Invites & registration ----------------
+# Log in as an admin first (above). Paste values from the responses below.
+@inviteToken = REPLACE-WITH-TOKEN-FROM-INVITE-URL
+@inviteId = REPLACE-WITH-INVITE-ID
+
+### Create an invite (admin) — copy the token from "url" NOW, it's shown only once
+POST {{baseUrl}}/admin/invites
+
+### List invites (admin)
+GET {{baseUrl}}/admin/invites
+
+### Revoke an unused invite (admin)
+POST {{baseUrl}}/admin/invites/{{inviteId}}/revoke
+
+### Check an invite link (public) → 200 valid, 410 no longer valid
+POST {{baseUrl}}/invites/check
+Content-Type: application/json
+
+{ "invite": "{{inviteToken}}" }
+
+### Register with an invite (public). Log out first to try it as a guest.
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "invite": "{{inviteToken}}",
+  "email": "anna@example.com",
+  "username": "anna_k",
+  "displayName": "Anna",
+  "password": "a-long-password"
+}
+
 ### ---------------- Albums ----------------
 
 ### List albums (newest first, with media count)

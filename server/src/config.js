@@ -21,6 +21,12 @@ export const config = {
   // The default matches docker-compose.yml, so local development needs no setup.
   databaseUrl: process.env.DATABASE_URL || 'postgres://keepsake:keepsake@localhost:5432/keepsake',
 
+  // Public address of the web app, used to build links (e.g. invite links).
+  appUrl: process.env.APP_URL || 'http://localhost:5173',
+
+  // How long an invite link stays valid (INV-2).
+  inviteTtlHours: Number(process.env.INVITE_TTL_HOURS) || 24,
+
   // How long a login lasts before the user must log in again.
   sessionTtlDays: Number(process.env.SESSION_TTL_DAYS) || 30,
 

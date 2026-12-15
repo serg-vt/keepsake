@@ -37,7 +37,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 
 | ID      | Requirement                                                                                                         | Status |
 | ------- | ------------------------------------------------------------------------------------------------------------------- | ------ |
-| AUTH-1  | A guest with a **valid invite link** can register with: **email** (required), **username** (required), **display name** (optional), **password** (required). Without an invite, registration is not possible. | ⬜ |
+| AUTH-1  | A guest with a **valid invite link** can register with: **email** (required), **username** (required), **display name** (optional), **password** (required). Without an invite, registration is not possible. | 🟨 |
 | AUTH-2  | Emails are unique, and usernames are unique. Both are compared case-insensitively (`Anna` = `anna`).               | ✅      |
 | AUTH-3  | A registered user logs in with **email + password**, and can log out.                                               | 🟨     |
 | AUTH-4  | A user stays logged in across page reloads (session), until they log out or the session expires.                    | 🟨     |
@@ -52,11 +52,11 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 
 | ID    | Requirement                                                                                                    | Status |
 | ----- | -------------------------------------------------------------------------------------------------------------- | ------ |
-| INV-1 | An admin can create an **invite link** from the admin page and copy it to send to someone. Links are **not tied to an email address**: whoever has the link can register. | ⬜ |
-| INV-2 | Each invite link works for **one registration** only and **expires after 24 hours**. It counts as used once an account has been created with it. | ⬜ |
+| INV-1 | An admin can create an **invite link** from the admin page and copy it to send to someone. Links are **not tied to an email address**: whoever has the link can register. | 🟨     |
+| INV-2 | Each invite link works for **one registration** only and **expires after 24 hours**. It counts as used once an account has been created with it. | ✅ |
+| INV-3 | An admin sees a list of invites (created, expires, used by whom) and can **revoke** unused ones.                | 🟨     |
+| INV-4 | Opening an invalid, expired, used or revoked invite link shows a clear "this invite is no longer valid" page.  | 🟨     |
 | INV-5 | Opening a valid invite link takes the person straight to the registration form (AUTH-1), where they complete the registration steps. | ⬜ |
-| INV-3 | An admin sees a list of invites (created, expires, used by whom) and can **revoke** unused ones.                | ⬜     |
-| INV-4 | Opening an invalid, expired, used or revoked invite link shows a clear "this invite is no longer valid" page.  | ⬜     |
 
 ## 3. User settings & account (`USR`)
 
@@ -128,7 +128,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | NFR-3 | Login, registration, password reset and "resend verification" are rate-limited to slow down abuse.           | 🟨     |
 | NFR-4 | Runs locally with `npm run dev`. The only local dependency besides Node.js is Docker, which runs the database automatically; no external (online) services. Must later be deployable publicly. | ✅ |
 | NFR-5 | **Emails in development** are not really sent: they are printed to the server console (or caught by a local mail viewer), so NFR-4 still holds. In production they go through an email provider (SMTP). | ⬜ |
-| NFR-6 | Invite, verification and reset links contain long random tokens. The database stores only a **hash** of each token, so a leaked database can't be used to register, verify or reset passwords. | ⬜ |
+| NFR-6 | Invite, verification and reset links contain long random tokens. The database stores only a **hash** of each token, so a leaked database can't be used to register, verify or reset passwords. | 🟨     |
 
 ---
 

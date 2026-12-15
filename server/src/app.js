@@ -5,8 +5,10 @@ import { loadUser } from './middleware/auth.js'
 import { requestLogger } from './middleware/requestLogger.js'
 import { notFound } from './middleware/notFound.js'
 import { errorHandler } from './middleware/errorHandler.js'
+import { adminRouter } from './routes/admin.js'
 import { albumsRouter } from './routes/albums.js'
 import { authRouter } from './routes/auth.js'
+import { invitesRouter } from './routes/invites.js'
 import { healthRouter } from './routes/health.js'
 import { mediaRouter } from './routes/media.js'
 
@@ -30,6 +32,8 @@ export function createApp() {
   // 2. Routes — all API routes live under /api
   app.use('/api/health', healthRouter)
   app.use('/api/auth', authRouter)
+  app.use('/api/invites', invitesRouter)
+  app.use('/api/admin', adminRouter)
   app.use('/api/albums', albumsRouter)
   app.use('/api/media', mediaRouter)
 
