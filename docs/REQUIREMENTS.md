@@ -37,13 +37,13 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 
 | ID      | Requirement                                                                                                         | Status |
 | ------- | ------------------------------------------------------------------------------------------------------------------- | ------ |
-| AUTH-1  | A guest with a **valid invite link** can register with: **email** (required), **username** (required), **display name** (optional), **password** (required). Without an invite, registration is not possible. | 🟨 |
+| AUTH-1  | A guest with a **valid invite link** can register with: **email** (required), **username** (required), **display name** (optional), **password** (required). Without an invite, registration is not possible. | ✅     |
 | AUTH-2  | Emails are unique, and usernames are unique. Both are compared case-insensitively (`Anna` = `anna`).               | ✅      |
-| AUTH-3  | A registered user logs in with **email + password**, and can log out.                                               | 🟨     |
-| AUTH-4  | A user stays logged in across page reloads (session), until they log out or the session expires.                    | 🟨     |
-| AUTH-5  | A failed login shows a generic "invalid email or password" message that doesn't reveal which of the two was wrong.  | 🟨     |
-| AUTH-6  | **All content requires login.** Guests can only see the login, registration, email-verification and password-reset pages; everything else answers "not logged in" (401), media files included. | ⬜ |
-| AUTH-7  | Input rules: username 3–32 characters (letters, digits, `.`, `_`, `-`); display name 1–32 characters; password at least 8 characters; email must be a valid email address. | 🟨     |
+| AUTH-3  | A registered user logs in with **email + password**, and can log out.                                               | ✅     |
+| AUTH-4  | A user stays logged in across page reloads (session), until they log out or the session expires.                    | ✅     |
+| AUTH-5  | A failed login shows a generic "invalid email or password" message that doesn't reveal which of the two was wrong.  | ✅     |
+| AUTH-6  | **All content requires login.** Guests can only see the login, registration, email-verification and password-reset pages; everything else answers "not logged in" (401), media files included. | ✅     |
+| AUTH-7  | Input rules: username 3–32 characters (letters, digits, `.`, `_`, `-`); display name 1–32 characters; password at least 8 characters; email must be a valid email address. | ✅     |
 | AUTH-8  | **Email verification:** after registering, the user gets an email with a verification link and **can't log in until they click it**. The link expires after **8 hours**; the user can request a new one. | ⬜ |
 | AUTH-9  | **Password reset:** on "Forgot password", the user enters their email and receives a reset link (single-use, expires after **30 minutes**). The page shows the same message whether or not the email exists, so it can't be used to find out who has an account. | ⬜ |
 | AUTH-10 | After a password reset, all the user's existing sessions are logged out.                                            | ⬜     |
@@ -52,11 +52,11 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 
 | ID    | Requirement                                                                                                    | Status |
 | ----- | -------------------------------------------------------------------------------------------------------------- | ------ |
-| INV-1 | An admin can create an **invite link** from the admin page and copy it to send to someone. Links are **not tied to an email address**: whoever has the link can register. | 🟨     |
+| INV-1 | An admin can create an **invite link** from the admin page and copy it to send to someone. Links are **not tied to an email address**: whoever has the link can register. | ✅     |
 | INV-2 | Each invite link works for **one registration** only and **expires after 24 hours**. It counts as used once an account has been created with it. | ✅ |
-| INV-3 | An admin sees a list of invites (created, expires, used by whom) and can **revoke** unused ones.                | 🟨     |
-| INV-4 | Opening an invalid, expired, used or revoked invite link shows a clear "this invite is no longer valid" page.  | 🟨     |
-| INV-5 | Opening a valid invite link takes the person straight to the registration form (AUTH-1), where they complete the registration steps. | ⬜ |
+| INV-3 | An admin sees a list of invites (created, expires, used by whom) and can **revoke** unused ones.                | ✅     |
+| INV-4 | Opening an invalid, expired, used or revoked invite link shows a clear "this invite is no longer valid" page.  | ✅     |
+| INV-5 | Opening a valid invite link takes the person straight to the registration form (AUTH-1), where they complete the registration steps. | ✅     |
 
 ## 3. User settings & account (`USR`)
 
@@ -65,7 +65,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | USR-1 | A logged-in user has a settings page.                                                                           | ⬜     |
 | USR-2 | A user can set, change or clear their **display name**. A cleared display name falls back to the username.     | ⬜     |
 | USR-3 | The **email** is never visible to other users. No page or API response exposes it to anyone but its owner (and admins). | ⬜ |
-| USR-4 | Wherever a user is shown to others, their **display name** is shown (or their username if no display name is set). | ⬜  |
+| USR-4 | Wherever a user is shown to others, their **display name** is shown (or their username if no display name is set). | ✅     |
 | USR-5 | A user can **delete their account** after confirming with their password. This permanently deletes all their albums, media files and sessions. | ⬜ |
 
 ## 4. Albums (`ALB`)
@@ -74,7 +74,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | ----- | -------------------------------------------------------------------------------------------------------------------- | ------ |
 | ALB-1 | The **main page** lists albums. Each entry shows: **cover**, **album name**, **owner's display name**, **number of media files** (photos + videos together). Empty albums are listed too, with a count of 0. | 🟨 |
 | ALB-2 | Albums on the main page are sorted by **creation date, newest first**.                                               | ✅     |
-| ALB-3 | A logged-in user can create an album (with a name).                                                                  | 🟨     |
+| ALB-3 | A logged-in user can create an album (with a name).                                                                  | ✅     |
 | ALB-4 | An owner can rename and delete their album. Deleting an album deletes all its media (files included).                 | 🟨     |
 | ALB-5 | Opening an album shows its photos and videos.                                                                        | 🟨     |
 | ALB-6 | Only the owner can modify an album: rename, delete, change visibility, set the cover, add or remove media. (Admins: see ADM.) | ⬜ |
@@ -91,8 +91,8 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | MED-3 | Only allowed file types are accepted (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM, MOV), up to a size limit. | ✅     |
 | MED-4 | Users who can see an album can view its photos and play its videos (including seeking).                | 🟨     |
 
-> 🟨 items work since Stage 3 (albums, uploads into albums, deletes) but don't have
-> owners or permission checks yet (Stages 4–6).
+> 🟨 items work and albums have owners (Stage 4), but anyone logged in can still change
+> any album: "only the owner may modify" (ALB-6) comes in Stage 6. ALB-1 still lacks covers.
 
 ## 6. Visibility (`VIS`)
 
@@ -110,7 +110,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | ID    | Requirement                                                                                                     | Status |
 | ----- | --------------------------------------------------------------------------------------------------------------- | ------ |
 | ADM-1 | Users have a **role**: `user` or `admin`. The first admin is created with a **command-line script** on the server (`npm run create-admin`); there is no way to become admin through the website. The script asks for the password at a hidden prompt (never as a command argument, so it doesn't end up in shell history), marks the account as email-verified, and refuses to overwrite an existing account. | ✅ |
-| ADM-2 | An admin has an admin page with invites (INV) and moderation tools.                                             | ⬜     |
+| ADM-2 | An admin has an admin page with invites (INV) and moderation tools.                                             | 🟨     |
 | ADM-3 | An admin can see **all** albums and media, including private ones, so that any content can be moderated.       | ⬜     |
 | ADM-4 | An admin can **hide** any album: it disappears for everyone except its owner and admins, and the owner can't make it visible again until an admin un-hides it. The owner sees it marked as "hidden by admin". | ⬜ |
 | ADM-5 | An admin can **delete** any album or media file.                                                               | ⬜     |

@@ -58,7 +58,8 @@ npm run dev                          # starts PostgreSQL (Docker), API (:3000) a
 npm run create-admin                 # once: create your admin account (in a second terminal)
 ```
 
-Open http://localhost:5173 and create your first album. The database tables
+Open http://localhost:5173, log in with your admin account, and create your first
+album. Invite others from the **Admin** page. The database tables
 (migrations) and the uploads folder are created automatically on start.
 
 To start over with an empty library: stop the server, run `npm run db:reset`,

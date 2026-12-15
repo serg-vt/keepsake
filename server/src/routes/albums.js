@@ -25,9 +25,12 @@ albumsRouter.get('/', async (req, res) => {
   res.json({ items: await albumsService.listAlbums() })
 })
 
-// POST /api/albums — create an album. Body: { "name": "Holidays" }
+// POST /api/albums — create an album owned by the logged-in user.
+// Body: { "name": "Holidays" }. The owner comes from the SESSION (req.user),
+// never from the request body — otherwise anyone could create albums in
+// someone else's name.
 albumsRouter.post('/', validateBody(albumBody), async (req, res) => {
-  const album = await albumsService.createAlbum(req.body)
+  const album = await albumsService.createAlbum(req.body, req.user)
   res.status(201).json(album)
 })
 

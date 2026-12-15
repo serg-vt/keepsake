@@ -27,8 +27,10 @@ export async function getAlbum(id) {
   return album
 }
 
-export function createAlbum({ name }) {
-  return albumsRepo.insertAlbum({ name })
+// The logged-in user who creates an album becomes its owner.
+export async function createAlbum({ name }, owner) {
+  const id = await albumsRepo.insertAlbum({ name, ownerId: owner.id })
+  return getAlbum(id)
 }
 
 export async function renameAlbum(id, { name }) {

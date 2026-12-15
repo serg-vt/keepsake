@@ -31,6 +31,7 @@ export function AlbumsPage() {
             <li key={album.id}>
               <Link to={`/albums/${album.id}`}>
                 <strong>{album.name}</strong>
+                <small title={`@${album.owner.username}`}>by {album.owner.displayName}</small>
                 <small>
                   {album.mediaCount} {album.mediaCount === 1 ? 'file' : 'files'}
                 </small>

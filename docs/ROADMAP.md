@@ -87,7 +87,7 @@ PostgreSQL error codes, `SIGINT`/`SIGTERM` handling. **Tools:** Docker, Docker C
 
 ---
 
-## Stage 4 — Accounts: invites, registration & login
+## Stage 4 — Accounts: invites, registration & login ✅
 
 **Delivers:** AUTH-1 … AUTH-7, INV-1 … INV-5, ADM-1, USR-4, NFR-1, NFR-3 (login/registration), NFR-6 (invites),
 and the owner's display name on the main page (ALB-1).
@@ -113,7 +113,7 @@ Split into three parts:
 - Admin endpoints to create, list and revoke invite links (`requireAdmin`)
 - Registration only with a valid invite token; validation per AUTH-7; rate limited
 
-### 4.3 — Lock everything down & frontend
+### 4.3 — Lock everything down & frontend ✅
 
 - `requireAuth` in front of **every** route except the guest pages, including `/uploads` (AUTH-6)
 - Migration: `albums.owner_id` (a real-world "change the schema" migration); owner's display name on the main page

@@ -109,3 +109,125 @@ button.danger {
 .error {
   color: #c62828;
 }
+
+/* Header with navigation (Stage 4.3) */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+header nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+header nav a {
+  color: inherit;
+}
+
+header nav a.active {
+  font-weight: 600;
+}
+
+.user-name {
+  opacity: 0.8;
+}
+
+/* Login / registration forms */
+.card-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  max-width: 380px;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  border: 1px solid #8884;
+  border-radius: 8px;
+}
+
+.card-form h2 {
+  margin: 0;
+}
+
+.card-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.card-form input {
+  font: inherit;
+  padding: 0.4rem 0.5rem;
+}
+
+.card-form .error,
+.card-form .ok,
+.card-form p {
+  margin: 0;
+}
+
+.hint {
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+.ok {
+  color: #2e7d32;
+}
+
+/* Admin: freshly created invite link */
+.notice {
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid #f9a825;
+  border-radius: 8px;
+  background: #f9a8251a;
+}
+
+.notice p {
+  margin-top: 0;
+}
+
+.copy-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.copy-row input {
+  flex: 1;
+  font: inherit;
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+  padding: 0.4rem;
+}
+
+/* Admin: invites table */
+.invites {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.invites th,
+.invites td {
+  text-align: left;
+  padding: 0.5rem;
+  border-bottom: 1px solid #8883;
+}
+
+.status {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  background: #8882;
+}
+
+.status-active {
+  background: #2e7d3226;
+  color: #2e7d32;
+}

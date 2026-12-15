@@ -23,34 +23,48 @@ function toAlbum(row) {
     // numbers can't hold every 64-bit integer). Our counts are small, so
     // converting to a Number is safe.
     mediaCount: Number(row.media_count),
+    // The owner as OTHER users may see them: never the email (USR-3).
+    owner: {
+      id: row.owner_id,
+      username: row.owner_username,
+      displayName: row.owner_display_name, // already falls back to the username (USR-4)
+    },
     createdAt: row.created_at, // a JS Date; res.json() turns it into an ISO string
   }
 }
 
-// LEFT JOIN keeps albums that have no media (they'd vanish with a plain
-// JOIN); COUNT(m.id) then counts 0 for them. GROUP BY gives one row per album.
+// JOIN users: every album has an owner, so a plain JOIN is right here.
+// LEFT JOIN media keeps albums that have no media (they'd vanish with a
+// plain JOIN); COUNT(m.id) then counts 0 for them.
+// COALESCE(a, b) returns the first non-NULL value: the display name if set,
+// otherwise the username. GROUP BY gives one row per album.
 const SELECT_ALBUMS = `
-  SELECT a.id, a.name, a.created_at, COUNT(m.id) AS media_count
+  SELECT a.id, a.name, a.created_at, COUNT(m.id) AS media_count,
+         u.id AS owner_id, u.username AS owner_username,
+         COALESCE(u.display_name, u.username) AS owner_display_name
   FROM albums a
+  JOIN users u ON u.id = a.owner_id
   LEFT JOIN media m ON m.album_id = a.id
 `
+const GROUP_BY = 'GROUP BY a.id, u.id'
 
 export async function listAlbums(db = pool) {
   // a.id breaks ties between albums created at exactly the same moment.
-  const { rows } = await db.query(`${SELECT_ALBUMS} GROUP BY a.id ORDER BY a.created_at DESC, a.id DESC`)
+  const { rows } = await db.query(`${SELECT_ALBUMS} ${GROUP_BY} ORDER BY a.created_at DESC, a.id DESC`)
   return rows.map(toAlbum)
 }
 
 export async function findAlbumById(id, db = pool) {
-  const { rows } = await db.query(`${SELECT_ALBUMS} WHERE a.id = $1 GROUP BY a.id`, [id])
+  const { rows } = await db.query(`${SELECT_ALBUMS} WHERE a.id = $1 ${GROUP_BY}`, [id])
   return rows[0] ? toAlbum(rows[0]) : undefined
 }
 
 // The database fills in id and created_at (column DEFAULTs).
-// RETURNING hands the new row straight back — no second query needed.
-export async function insertAlbum({ name }, db = pool) {
-  const { rows } = await db.query('INSERT INTO albums (name) VALUES ($1) RETURNING id, name, created_at', [name])
-  return toAlbum({ ...rows[0], media_count: 0 })
+// Returns just the new id; the service then loads the full album (with
+// its owner's name, which RETURNING can't give us without a JOIN).
+export async function insertAlbum({ name, ownerId }, db = pool) {
+  const { rows } = await db.query('INSERT INTO albums (name, owner_id) VALUES ($1, $2) RETURNING id', [name, ownerId])
+  return rows[0].id
 }
 
 // rowCount = number of rows affected. 0 means "no album with that id",

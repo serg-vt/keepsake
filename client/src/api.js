@@ -1,5 +1,14 @@
 // Small helpers for talking to our backend.
 // Keeping fetch calls in one place means components stay simple.
+//
+// Cookies: the browser sends our session cookie with every same-origin
+// request automatically (the Vite proxy makes /api same-origin), so no
+// code here deals with tokens at all — and JavaScript couldn't read the
+// HttpOnly cookie anyway.
+
+// Fired when the server says "not logged in" (401). AuthContext listens
+// and shows the login page — e.g. when a session expires mid-use.
+export const UNAUTHORIZED_EVENT = 'keepsake:unauthorized'
 
 async function request(url, options = {}) {
   const res = await fetch(url, options)
@@ -8,8 +17,11 @@ async function request(url, options = {}) {
   const body = res.status === 204 ? null : await res.json().catch(() => null)
 
   if (!res.ok) {
+    if (res.status === 401) window.dispatchEvent(new Event(UNAUTHORIZED_EVENT))
+
     // Our server always answers errors as { error: { message, details? } }.
     const error = new Error(body?.error?.message || `HTTP ${res.status}`)
+    error.status = res.status
     error.details = body?.error?.details
     throw error
   }
@@ -22,6 +34,48 @@ function sendJson(url, method, data) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   })
+}
+
+// The validation message for one form field, if the server sent one.
+export function fieldError(error, field) {
+  return error?.details?.find((detail) => detail.field === field)?.message
+}
+
+// ---- Auth ----
+
+export function getMe() {
+  return request('/api/auth/me')
+}
+
+export function login(email, password) {
+  return sendJson('/api/auth/login', 'POST', { email, password })
+}
+
+export function logout() {
+  return request('/api/auth/logout', { method: 'POST' })
+}
+
+export function register(fields) {
+  return sendJson('/api/auth/register', 'POST', fields)
+}
+
+export function checkInvite(invite) {
+  return sendJson('/api/invites/check', 'POST', { invite })
+}
+
+// ---- Admin ----
+
+export function createInvite() {
+  return request('/api/admin/invites', { method: 'POST' })
+}
+
+export async function listInvites() {
+  const { items } = await request('/api/admin/invites')
+  return items
+}
+
+export function revokeInvite(inviteId) {
+  return request(`/api/admin/invites/${inviteId}/revoke`, { method: 'POST' })
 }
 
 // ---- Albums ----
