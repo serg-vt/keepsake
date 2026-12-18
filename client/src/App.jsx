@@ -4,8 +4,10 @@ import { GuestOnly, RequireAdmin, RequireAuth } from './auth/guards.jsx'
 import { AdminPage } from './pages/AdminPage.jsx'
 import { AlbumPage } from './pages/AlbumPage.jsx'
 import { AlbumsPage } from './pages/AlbumsPage.jsx'
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage.jsx'
 import { LoginPage } from './pages/LoginPage.jsx'
 import { RegisterPage } from './pages/RegisterPage.jsx'
+import { ResetPasswordPage } from './pages/ResetPasswordPage.jsx'
 import { VerifyEmailPage } from './pages/VerifyEmailPage.jsx'
 
 function App() {
@@ -18,13 +20,15 @@ function App() {
       <Routes>
         <Route element={<GuestOnly />}>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         </Route>
 
         {/* Handles logged-in visitors itself (shows a "log out first" message). */}
         <Route path="/register" element={<RegisterPage />} />
 
-        {/* Open to everyone: the link from the email may be opened anywhere. */}
+        {/* Open to everyone: links from emails may be opened anywhere. */}
         <Route path="/verify-email" element={<VerifyEmailPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
 
         <Route element={<RequireAuth />}>
           <Route path="/" element={<AlbumsPage />} />

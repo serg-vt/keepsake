@@ -90,6 +90,28 @@ Content-Type: application/json
 
 { "token": "{{verifyToken}}" }
 
+### ---------------- Password reset ----------------
+# Request a link, open the email in Mailpit and paste the token here.
+@resetToken = REPLACE-WITH-TOKEN-FROM-EMAIL-LINK
+
+### Forgot password → always 202, whether or not the email exists
+POST {{baseUrl}}/auth/password-reset/request
+Content-Type: application/json
+
+{ "email": "anna@example.com" }
+
+### Is the reset link still valid? → 200 or 410
+POST {{baseUrl}}/auth/password-reset/check
+Content-Type: application/json
+
+{ "token": "{{resetToken}}" }
+
+### Set a new password → 204, and ALL of the user's sessions end
+POST {{baseUrl}}/auth/password-reset
+Content-Type: application/json
+
+{ "token": "{{resetToken}}", "password": "a-new-long-password" }
+
 ### ---------------- Albums ----------------
 
 ### List albums (newest first, with media count)

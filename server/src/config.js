@@ -30,6 +30,10 @@ export const config = {
   // How long an email verification link stays valid (AUTH-8).
   verifyEmailTtlHours: Number(process.env.VERIFY_EMAIL_TTL_HOURS) || 8,
 
+  // How long a password reset link stays valid (AUTH-9). Short, because
+  // whoever has this link can take over the account.
+  resetPasswordTtlMinutes: Number(process.env.RESET_PASSWORD_TTL_MINUTES) || 30,
+
   // How long a login lasts before the user must log in again.
   sessionTtlDays: Number(process.env.SESSION_TTL_DAYS) || 30,
 

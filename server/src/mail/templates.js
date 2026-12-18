@@ -50,3 +50,45 @@ export function verifyEmailMessage({ name, url, hours }) {
     `),
   }
 }
+
+// AUTH-9: "reset your password".
+export function resetPasswordMessage({ name, url, minutes }) {
+  return {
+    subject: 'Reset your password',
+    text: [
+      `Hi ${name},`,
+      '',
+      'Someone (hopefully you) asked to reset the password of your Keepsake account. To choose a new password, open:',
+      url,
+      '',
+      `The link is valid for ${minutes} minutes and works once. If you didn't ask for this, ignore this email: your password stays the same.`,
+    ].join('\n'),
+    html: layout(`
+      <p>Hi ${escapeHtml(name)},</p>
+      <p>Someone (hopefully you) asked to reset the password of your Keepsake account. To choose a new password:</p>
+      ${button(url, 'Choose a new password')}
+      <p style="font-size: 0.85em; color: #666;">Or copy this link into your browser:<br>${escapeHtml(url)}</p>
+      <p style="font-size: 0.85em; color: #666;">The link is valid for ${minutes} minutes and works once. If you didn't ask for this, ignore this email: your password stays the same.</p>
+    `),
+  }
+}
+
+// Sent AFTER a reset: if it wasn't the account owner, this is how they find
+// out that someone else got into their inbox and their account.
+export function passwordChangedMessage({ name }) {
+  return {
+    subject: 'Your password was changed',
+    text: [
+      `Hi ${name},`,
+      '',
+      'The password of your Keepsake account was just changed, and you were logged out on all devices.',
+      '',
+      "If that wasn't you, reset your password again right away and secure your email account.",
+    ].join('\n'),
+    html: layout(`
+      <p>Hi ${escapeHtml(name)},</p>
+      <p>The password of your Keepsake account was just changed, and you were logged out on all devices.</p>
+      <p>If that wasn't you, reset your password again right away and secure your email account.</p>
+    `),
+  }
+}

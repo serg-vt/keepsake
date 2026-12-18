@@ -1,11 +1,18 @@
 import { Router } from 'express'
 import { z } from 'zod'
 import { clearSessionCookie, requireAuth, SESSION_COOKIE, setSessionCookie } from '../middleware/auth.js'
-import { loginLimiter, registerLimiter, resendEmailLimiter, tokenCheckLimiter } from '../middleware/rateLimits.js'
+import {
+  loginLimiter,
+  passwordResetLimiter,
+  registerLimiter,
+  sendEmailLimiter,
+  tokenCheckLimiter,
+} from '../middleware/rateLimits.js'
 import { validateBody } from '../middleware/validate.js'
 import * as authService from '../services/authService.js'
 import * as emailVerificationService from '../services/emailVerificationService.js'
 import * as invitesService from '../services/invitesService.js'
+import * as passwordResetService from '../services/passwordResetService.js'
 import { displayNameField, emailField, passwordField, usernameField } from '../validation/userFields.js'
 
 export const authRouter = Router()
@@ -83,7 +90,7 @@ authRouter.post(
 // would give the secret away through TIMING instead.
 authRouter.post(
   '/verify-email/resend',
-  resendEmailLimiter,
+  sendEmailLimiter,
   validateBody(z.object({ email: z.string().trim().min(1, 'Email is required') })),
   (req, res) => {
     // A promise nobody awaits must still handle its errors: an unhandled
@@ -93,6 +100,47 @@ authRouter.post(
       .catch((err) => console.error(`[mail] could not resend the verification email: ${err.message}`))
 
     res.status(202).json({ message: "If this email belongs to an account that isn't verified yet, we've sent a new link." })
+  },
+)
+
+// ---- Password reset (AUTH-9, AUTH-10) ----
+
+const tokenBody = z.object({ token: z.string().min(1, 'Token is required') })
+
+// POST /api/auth/password-reset/request — body: { email }
+// "Forgot password". Same rules as resend above: always the same 202, and
+// the work (including sending the email) runs in the background.
+authRouter.post(
+  '/password-reset/request',
+  sendEmailLimiter,
+  validateBody(z.object({ email: z.string().trim().min(1, 'Email is required') })),
+  (req, res) => {
+    passwordResetService
+      .requestPasswordReset(req.body.email)
+      .catch((err) => console.error(`[mail] could not send the password reset email: ${err.message}`))
+
+    res.status(202).json({ message: "If this email belongs to an account, we've sent a link to reset the password." })
+  },
+)
+
+// POST /api/auth/password-reset/check — body: { token }
+// 200 if the link can still be used, 410 if not.
+authRouter.post('/password-reset/check', tokenCheckLimiter, validateBody(tokenBody), async (req, res) => {
+  res.json(await passwordResetService.checkResetToken(req.body.token))
+})
+
+// POST /api/auth/password-reset — body: { token, password }
+// Sets the new password (same rules as registration) and ends ALL the
+// user's sessions. 204 = done, 410 = link no longer valid.
+authRouter.post(
+  '/password-reset',
+  passwordResetLimiter,
+  validateBody(tokenBody.extend({ password: passwordField })),
+  async (req, res) => {
+    await passwordResetService.resetPassword(req.body.token, req.body.password)
+    // If this browser was logged in, its session is gone too: drop the cookie.
+    clearSessionCookie(res)
+    res.status(204).end()
   },
 )
 

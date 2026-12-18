@@ -47,6 +47,12 @@ export async function markEmailVerified(id, db = pool) {
   await db.query('UPDATE users SET email_verified_at = COALESCE(email_verified_at, now()) WHERE id = $1', [id])
 }
 
+// Replace the password hash (password reset). The hash is made by the
+// service; this module never sees a plain password.
+export async function updatePasswordHash(id, passwordHash, db = pool) {
+  await db.query('UPDATE users SET password_hash = $2 WHERE id = $1', [id, passwordHash])
+}
+
 // The user behind a (not yet expired) session — runs on EVERY request, so
 // it's one query: JOIN combines each session row with its user row.
 export async function findUserBySession(tokenHash, db = pool) {

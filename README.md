@@ -64,7 +64,7 @@ Open http://localhost:5173, log in with your admin account, and create your firs
 album. Invite others from the **Admin** page. The database tables
 (migrations) and the uploads folder are created automatically on start.
 
-**Emails in development** (verification links, later password resets) are not really sent:
+**Emails in development** (verification and password reset links) are not really sent:
 they land in Mailpit's inbox at http://localhost:8025. To print them to the server console
 instead, set `SMTP_URL=` (empty) in `server/.env`.
 

@@ -43,10 +43,19 @@ export const tokenCheckLimiter = limiter({
   message: 'Too many requests. Try again in a few minutes.',
 })
 
-// "Send me a new verification link": each request may send an email, so
-// keep it low — nobody should be able to flood someone's inbox through us.
-export const resendEmailLimiter = limiter({
+// Requests that may send an email ("send a new verification link",
+// "forgot password"). Kept low, so nobody can flood someone's inbox through
+// us. One shared counter for both: they're the same kind of request.
+export const sendEmailLimiter = limiter({
   windowMinutes: 15,
   limit: 5,
   message: 'Too many emails requested. Try again in a few minutes.',
+})
+
+// Setting a new password with a reset link: each attempt costs a slow
+// password hash.
+export const passwordResetLimiter = limiter({
+  windowMinutes: 15,
+  limit: 10,
+  message: 'Too many attempts. Try again in a few minutes.',
 })

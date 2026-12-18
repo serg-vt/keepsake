@@ -68,6 +68,18 @@ export function resendVerificationEmail(email) {
   return sendJson('/api/auth/verify-email/resend', 'POST', { email })
 }
 
+export function requestPasswordReset(email) {
+  return sendJson('/api/auth/password-reset/request', 'POST', { email })
+}
+
+export function checkPasswordReset(token) {
+  return sendJson('/api/auth/password-reset/check', 'POST', { token })
+}
+
+export function resetPassword(token, password) {
+  return sendJson('/api/auth/password-reset', 'POST', { token, password })
+}
+
 export function checkInvite(invite) {
   return sendJson('/api/invites/check', 'POST', { invite })
 }

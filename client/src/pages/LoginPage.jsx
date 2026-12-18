@@ -1,17 +1,19 @@
 import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { resendVerificationEmail } from '../api.js'
 import { useAuth } from '../auth/authContext.js'
+import { DevMailHint } from '../components/DevMailHint.jsx'
 
 export function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
 
-  // Set by RegisterPage (just registered), VerifyEmailPage (just verified)
-  // or RequireAuth (where to go back to).
+  // Set by RegisterPage (just registered), VerifyEmailPage (just verified),
+  // ResetPasswordPage (new password set) or RequireAuth (where to go back to).
   const justRegistered = location.state?.registered
   const justVerified = location.state?.verified
+  const passwordReset = location.state?.passwordReset
   const [email, setEmail] = useState(location.state?.email ?? '')
   const [password, setPassword] = useState('')
   const [error, setError] = useState(null)
@@ -46,6 +48,9 @@ export function LoginPage() {
         </p>
       )}
       {justVerified && <p className="ok">Your email address is confirmed. You can log in now.</p>}
+      {passwordReset && (
+        <p className="ok">Your password was changed and you were logged out everywhere. Log in with the new one.</p>
+      )}
 
       <label>
         Email
@@ -68,6 +73,10 @@ export function LoginPage() {
       <button type="submit" disabled={submitting}>
         {submitting ? 'Logging in…' : 'Log in'}
       </button>
+      {/* `state` hands the typed email to the next page, so it needn't be typed again. */}
+      <Link to="/forgot-password" state={{ email }}>
+        Forgot password?
+      </Link>
       <p className="hint">Registration is by invitation only. Ask an admin for an invite link.</p>
     </form>
   )
@@ -107,22 +116,5 @@ function ResendVerification({ email }) {
       </button>
       {error && <span className="error"> {error}</span>}
     </p>
-  )
-}
-
-// In development, emails land in Mailpit, not in a real inbox. Vite sets
-// import.meta.env.DEV to true for `npm run dev` and false in a build, and
-// the build leaves this hint out completely.
-function DevMailHint() {
-  if (!import.meta.env.DEV) return null
-  return (
-    <span className="hint">
-      {' '}
-      (Development: emails arrive in Mailpit at{' '}
-      <a href="http://localhost:8025" target="_blank" rel="noreferrer">
-        localhost:8025
-      </a>
-      .)
-    </span>
   )
 }

@@ -124,7 +124,7 @@ timing attacks, secure random tokens, auth middleware, rate limiting.
 
 ---
 
-## Stage 5 — Emails: verification & password reset
+## Stage 5 — Emails: verification & password reset ✅
 
 **Delivers:** AUTH-8 … AUTH-10, NFR-3 (reset/resend), NFR-5, NFR-6 (email tokens).
 
@@ -142,10 +142,12 @@ Split into two parts:
   "send a new link" that doesn't reveal whether an email exists (same answer, work done in the background)
 - React: "check your email" notice, "send a new link" button, `/verify-email` page
 
-### 5.2 — Password reset
+### 5.2 — Password reset ✅
 
-- Password reset flow: request → email → set new password → log out all sessions
-- Responses that don't reveal whether an email exists
+- Password reset flow: request → email → set new password → log out all sessions (AUTH-10)
+- Responses that don't reveal whether an email exists; the link is checked before the form is shown
+- Using a reset link also confirms the email address; a "your password was changed" email afterwards
+- React: "Forgot password?" link, `/forgot-password` and `/reset-password` pages
 
 **Node concepts:** sending email, one-time token flows, expiry & time handling, avoiding user enumeration.
 

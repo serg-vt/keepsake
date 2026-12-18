@@ -45,8 +45,8 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | AUTH-6  | **All content requires login.** Guests can only see the login, registration, email-verification and password-reset pages; everything else answers "not logged in" (401), media files included. | ✅     |
 | AUTH-7  | Input rules: username 3–32 characters (letters, digits, `.`, `_`, `-`); display name 1–32 characters; password at least 8 characters; email must be a valid email address. | ✅     |
 | AUTH-8  | **Email verification:** after registering, the user gets an email with a verification link and **can't log in until they click it**. The link expires after **8 hours**; the user can request a new one. | ✅ |
-| AUTH-9  | **Password reset:** on "Forgot password", the user enters their email and receives a reset link (single-use, expires after **30 minutes**). The page shows the same message whether or not the email exists, so it can't be used to find out who has an account. | ⬜ |
-| AUTH-10 | After a password reset, all the user's existing sessions are logged out.                                            | ⬜     |
+| AUTH-9  | **Password reset:** on "Forgot password", the user enters their email and receives a reset link (single-use, expires after **30 minutes**). The page shows the same message whether or not the email exists, so it can't be used to find out who has an account. | ✅ |
+| AUTH-10 | After a password reset, all the user's existing sessions are logged out.                                            | ✅     |
 
 ## 2. Invites (`INV`)
 
@@ -125,10 +125,10 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | ----- | ------------------------------------------------------------------------------------------------------------ | ------ |
 | NFR-1 | Passwords are stored only as slow, salted hashes (scrypt, argon2 or bcrypt), never in plain text.            | ✅     |
 | NFR-2 | Every permission check happens **on the server**. Hiding a button in the UI is a convenience, not security.   | ⬜     |
-| NFR-3 | Login, registration, password reset and "resend verification" are rate-limited to slow down abuse.           | 🟨     |
+| NFR-3 | Login, registration, password reset and "resend verification" are rate-limited to slow down abuse.           | ✅     |
 | NFR-4 | Runs locally with `npm run dev`. The only local dependency besides Node.js is Docker, which runs the database automatically; no external (online) services. Must later be deployable publicly. | ✅ |
 | NFR-5 | **Emails in development** are not really sent: they are printed to the server console (or caught by a local mail viewer), so NFR-4 still holds. In production they go through an email provider (SMTP). | ✅ |
-| NFR-6 | Invite, verification and reset links contain long random tokens. The database stores only a **hash** of each token, so a leaked database can't be used to register, verify or reset passwords. | 🟨     |
+| NFR-6 | Invite, verification and reset links contain long random tokens. The database stores only a **hash** of each token, so a leaked database can't be used to register, verify or reset passwords. | ✅     |
 
 ---
 
