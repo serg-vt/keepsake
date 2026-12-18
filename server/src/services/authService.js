@@ -22,6 +22,9 @@ import { generateToken, hashToken } from '../security/tokens.js'
 // can't use the login form to find out who has an account.
 const INVALID_CREDENTIALS = 'Invalid email or password'
 
+// AUTH-8: no login before the email is verified.
+export const EMAIL_NOT_VERIFIED = 'EMAIL_NOT_VERIFIED'
+
 export async function login({ email, password }) {
   const credentials = await usersRepo.findCredentialsByEmail(email)
 
@@ -31,6 +34,15 @@ export async function login({ email, password }) {
 
   if (!credentials || !passwordOk) {
     throw new HttpError(401, INVALID_CREDENTIALS)
+  }
+
+  // Checked only AFTER the password: "this account isn't verified" reveals
+  // that the account exists, so only someone who knows the password may
+  // learn it. 403 = "we know who you are, but you may not (yet)".
+  if (!credentials.user.emailVerifiedAt) {
+    throw new HttpError(403, 'Please confirm your email address first. We sent you a link when you registered.', {
+      code: EMAIL_NOT_VERIFIED,
+    })
   }
 
   const token = generateToken()

@@ -3,6 +3,7 @@ import { transaction } from '../db/index.js'
 import { HttpError } from '../errors.js'
 import * as invitesRepo from '../repositories/invitesRepository.js'
 import { generateToken, hashToken } from '../security/tokens.js'
+import { sendVerificationEmail } from './emailVerificationService.js'
 import { createUser } from './usersService.js'
 
 // Invite links (INV-1 … INV-5) and registration with them (AUTH-1).
@@ -51,14 +52,26 @@ export async function checkInvite(token) {
 // transaction: lock the invite → create the user → mark the invite used.
 // If anything fails (e.g. the username is taken), it's all rolled back and
 // the invite stays usable, so the person can fix the form and try again.
-export function registerWithInvite({ invite: token, email, username, displayName, password }) {
-  return transaction(async (client) => {
+export async function registerWithInvite({ invite: token, email, username, displayName, password }) {
+  const user = await transaction(async (client) => {
     const invite = await invitesRepo.findUsableInvite(hashToken(token), { forUpdate: true }, client)
     if (!invite) throw new HttpError(410, INVITE_INVALID)
 
-    // Not verified yet: email verification arrives in Stage 5 (AUTH-8).
+    // Not verified yet (emailVerified defaults to false): AUTH-8.
     const user = await createUser({ email, username, displayName, password }, client)
     await invitesRepo.markInviteUsed(invite.id, user.id, client)
     return user
   })
+
+  // The verification email goes out AFTER the transaction has committed:
+  //   - no email for an account that could still be rolled back
+  //   - the invite row isn't kept locked while we talk to the mail server
+  // If sending fails, the account still exists: the user can ask for a new
+  // link from the login page, so we log the problem instead of failing.
+  try {
+    await sendVerificationEmail(user)
+  } catch (err) {
+    console.error(`[mail] could not send the verification email: ${err.message}`)
+  }
+  return user
 }

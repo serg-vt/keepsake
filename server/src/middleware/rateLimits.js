@@ -34,10 +34,19 @@ export const registerLimiter = limiter({
   message: 'Too many registration attempts. Try again later.',
 })
 
-// Checking invite links: guessing a 256-bit token is hopeless anyway, but
-// there's no reason to let anyone try thousands.
-export const inviteCheckLimiter = limiter({
+// Checking tokens from links (invites, email verification): guessing a
+// 256-bit token is hopeless anyway, but there's no reason to let anyone try
+// thousands.
+export const tokenCheckLimiter = limiter({
   windowMinutes: 15,
   limit: 30,
   message: 'Too many requests. Try again in a few minutes.',
+})
+
+// "Send me a new verification link": each request may send an email, so
+// keep it low — nobody should be able to flood someone's inbox through us.
+export const resendEmailLimiter = limiter({
+  windowMinutes: 15,
+  limit: 5,
+  message: 'Too many emails requested. Try again in a few minutes.',
 })

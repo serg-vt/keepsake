@@ -1,9 +1,10 @@
 import { Router } from 'express'
 import { z } from 'zod'
 import { clearSessionCookie, requireAuth, SESSION_COOKIE, setSessionCookie } from '../middleware/auth.js'
-import { loginLimiter, registerLimiter } from '../middleware/rateLimits.js'
+import { loginLimiter, registerLimiter, resendEmailLimiter, tokenCheckLimiter } from '../middleware/rateLimits.js'
 import { validateBody } from '../middleware/validate.js'
 import * as authService from '../services/authService.js'
+import * as emailVerificationService from '../services/emailVerificationService.js'
 import * as invitesService from '../services/invitesService.js'
 import { displayNameField, emailField, passwordField, usernameField } from '../validation/userFields.js'
 
@@ -31,9 +32,8 @@ const registerBody = z.object({
 })
 
 // POST /api/auth/register — body: { invite, email, username, displayName?, password }
-// Creates the account and uses up the invite. Doesn't log in: from Stage 5
-// the email must be verified first (AUTH-8), so the app sends people to the
-// login page.
+// Creates the account, uses up the invite and emails a verification link.
+// Doesn't log in: the email must be verified first (AUTH-8).
 authRouter.post('/register', registerLimiter, validateBody(registerBody), async (req, res) => {
   const user = await invitesService.registerWithInvite(req.body)
   res.status(201).json(toMe(user))
@@ -48,11 +48,53 @@ const loginBody = z.object({
 
 // POST /api/auth/login — body: { email, password }
 // On success: sets the session cookie and returns the user.
+// 403 with code EMAIL_NOT_VERIFIED: right password, but not verified yet.
 authRouter.post('/login', loginLimiter, validateBody(loginBody), async (req, res) => {
   const { user, token, expiresAt } = await authService.login(req.body)
   setSessionCookie(res, token, expiresAt)
   res.json(toMe(user))
 })
+
+// POST /api/auth/verify-email — body: { token }
+// Called by the page the verification link opens. 204 = verified,
+// 410 = unknown, used or expired link.
+//
+// Why doesn't the link itself (a GET) verify the email? GET requests must
+// not change anything: browsers prefetch links, and email security
+// scanners open every link in an email to check it — they'd "click" it
+// before the user does. The page makes this POST with JavaScript instead.
+authRouter.post(
+  '/verify-email',
+  tokenCheckLimiter,
+  validateBody(z.object({ token: z.string().min(1, 'Token is required') })),
+  async (req, res) => {
+    await emailVerificationService.verifyEmail(req.body.token)
+    res.status(204).end()
+  },
+)
+
+// POST /api/auth/verify-email/resend — body: { email }
+// Always answers the same 202, whether or not the email belongs to an
+// account, and whether or not it's already verified. Otherwise this form
+// would tell anyone which emails have accounts ("user enumeration").
+//
+// The work runs IN THE BACKGROUND (no await before answering): sending an
+// email takes a moment, so an answer that arrives faster for unknown emails
+// would give the secret away through TIMING instead.
+authRouter.post(
+  '/verify-email/resend',
+  resendEmailLimiter,
+  validateBody(z.object({ email: z.string().trim().min(1, 'Email is required') })),
+  (req, res) => {
+    // A promise nobody awaits must still handle its errors: an unhandled
+    // rejection would crash the whole Node process.
+    emailVerificationService
+      .resendVerificationEmail(req.body.email)
+      .catch((err) => console.error(`[mail] could not resend the verification email: ${err.message}`))
+
+    res.status(202).json({ message: "If this email belongs to an account that isn't verified yet, we've sent a new link." })
+  },
+)
 
 // POST /api/auth/logout — ends the current session (if any).
 // POST, not GET: anything that changes state must not be a GET, or a simple

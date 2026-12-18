@@ -1,4 +1,5 @@
 # Local development services. Start with:  npm run db:up
+# (`npm run dev` does that for you.)
 #
 # Docker Compose reads this file and runs each "service" in its own
 # container. The first `up` downloads the postgres image automatically.
@@ -27,6 +28,16 @@ services:
       interval: 2s
       timeout: 5s
       retries: 15
+
+  # A fake email server for development (NFR-5). The app "sends" emails to
+  # it over SMTP like to a real one, but Mailpit just keeps them and shows
+  # them in a web inbox at http://localhost:8025 — nothing leaves your computer.
+  mail:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:1025:1025' # SMTP: where the server sends emails
+      - '127.0.0.1:8025:8025' # web inbox: open it in your browser
 
 volumes:
   pgdata:

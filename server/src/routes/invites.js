@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { z } from 'zod'
-import { inviteCheckLimiter } from '../middleware/rateLimits.js'
+import { tokenCheckLimiter } from '../middleware/rateLimits.js'
 import { validateBody } from '../middleware/validate.js'
 import * as invitesService from '../services/invitesService.js'
 
@@ -14,7 +14,7 @@ export const invitesRouter = Router()
 // logs (our requestLogger prints every URL!) — secrets shouldn't.
 invitesRouter.post(
   '/check',
-  inviteCheckLimiter,
+  tokenCheckLimiter,
   validateBody(z.object({ invite: z.string().min(1, 'Invite is required') })),
   async (req, res) => {
     res.json(await invitesService.checkInvite(req.body.invite))

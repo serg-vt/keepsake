@@ -130,11 +130,22 @@ timing attacks, secure random tokens, auth middleware, rate limiting.
 
 **Goal:** new users confirm their email; anyone can reset a forgotten password.
 
+Split into two parts:
+
+### 5.1 — Sending emails & email verification ✅
+
 - Email sending with [`nodemailer`](https://nodemailer.com/) behind a small `mailer` module
-- Development: emails printed to the console, or caught by a local mail viewer such as [Mailpit](https://mailpit.axllent.org/)
-- Verification flow: token on registration → link → account verified; "resend link"
+- Development: emails caught by [Mailpit](https://mailpit.axllent.org/) (in `docker-compose.yml`, inbox at
+  http://localhost:8025), or printed to the console with `SMTP_URL=` empty; production refuses to start without SMTP
+- Migration `005`: `email_tokens` table shared by all one-time email links (`purpose` column)
+- Verification flow: token on registration → link → account verified; no login before that (403 with a code);
+  "send a new link" that doesn't reveal whether an email exists (same answer, work done in the background)
+- React: "check your email" notice, "send a new link" button, `/verify-email` page
+
+### 5.2 — Password reset
+
 - Password reset flow: request → email → set new password → log out all sessions
-- Token expiry handling; responses that don't reveal whether an email exists
+- Responses that don't reveal whether an email exists
 
 **Node concepts:** sending email, one-time token flows, expiry & time handling, avoiding user enumeration.
 

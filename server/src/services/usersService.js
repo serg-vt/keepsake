@@ -35,7 +35,9 @@ export async function createUser(
     // the name of the index from the migration.
     if (err.code === UNIQUE_VIOLATION) {
       const field = err.constraint === 'users_email_unique' ? 'email' : 'username'
-      throw new HttpError(409, `This ${field} is already taken`, [{ field, message: `This ${field} is already taken` }])
+      throw new HttpError(409, `This ${field} is already taken`, {
+        details: [{ field, message: `This ${field} is already taken` }],
+      })
     }
     throw err
   }

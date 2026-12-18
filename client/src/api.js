@@ -19,10 +19,11 @@ async function request(url, options = {}) {
   if (!res.ok) {
     if (res.status === 401) window.dispatchEvent(new Event(UNAUTHORIZED_EVENT))
 
-    // Our server always answers errors as { error: { message, details? } }.
+    // Our server always answers errors as { error: { message, details?, code? } }.
     const error = new Error(body?.error?.message || `HTTP ${res.status}`)
     error.status = res.status
     error.details = body?.error?.details
+    error.code = body?.error?.code // e.g. 'EMAIL_NOT_VERIFIED'
     throw error
   }
   return body
@@ -57,6 +58,14 @@ export function logout() {
 
 export function register(fields) {
   return sendJson('/api/auth/register', 'POST', fields)
+}
+
+export function verifyEmail(token) {
+  return sendJson('/api/auth/verify-email', 'POST', { token })
+}
+
+export function resendVerificationEmail(email) {
+  return sendJson('/api/auth/verify-email/resend', 'POST', { email })
 }
 
 export function checkInvite(invite) {

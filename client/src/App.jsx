@@ -6,6 +6,7 @@ import { AlbumPage } from './pages/AlbumPage.jsx'
 import { AlbumsPage } from './pages/AlbumsPage.jsx'
 import { LoginPage } from './pages/LoginPage.jsx'
 import { RegisterPage } from './pages/RegisterPage.jsx'
+import { VerifyEmailPage } from './pages/VerifyEmailPage.jsx'
 
 function App() {
   return (
@@ -21,6 +22,9 @@ function App() {
 
         {/* Handles logged-in visitors itself (shows a "log out first" message). */}
         <Route path="/register" element={<RegisterPage />} />
+
+        {/* Open to everyone: the link from the email may be opened anywhere. */}
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
 
         <Route element={<RequireAuth />}>
           <Route path="/" element={<AlbumsPage />} />

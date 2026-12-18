@@ -3,13 +3,17 @@
 // and the central error handler (middleware/errorHandler.js) turns it
 // into a JSON response with the right status.
 //
-// `details` is optional extra info for the client, e.g. which form fields
-// failed validation.
+// Optional extras for the client:
+//   details — e.g. which form fields failed validation: [{ field, message }]
+//   code    — a fixed machine-readable name for errors the client must
+//             recognise, e.g. 'EMAIL_NOT_VERIFIED'. Messages are for
+//             humans and may change; codes don't.
 export class HttpError extends Error {
-  constructor(status, message, details) {
+  constructor(status, message, { details, code } = {}) {
     super(message)
     this.name = 'HttpError'
     this.status = status
     this.details = details
+    this.code = code
   }
 }

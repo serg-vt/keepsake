@@ -35,6 +35,18 @@ export async function findUserById(id, db = pool) {
   return rows[0] ? toUser(rows[0]) : undefined
 }
 
+// For "resend verification email": find a user by email, case-insensitively.
+export async function findUserByEmail(email, db = pool) {
+  const { rows } = await db.query(`SELECT ${USER_COLUMNS} FROM users WHERE lower(email) = lower($1)`, [email])
+  return rows[0] ? toUser(rows[0]) : undefined
+}
+
+// Mark the email as verified (AUTH-8). COALESCE keeps the ORIGINAL time if
+// it was already verified: COALESCE(a, b) = a, or b when a is NULL.
+export async function markEmailVerified(id, db = pool) {
+  await db.query('UPDATE users SET email_verified_at = COALESCE(email_verified_at, now()) WHERE id = $1', [id])
+}
+
 // The user behind a (not yet expired) session — runs on EVERY request, so
 // it's one query: JOIN combines each session row with its user row.
 export async function findUserBySession(tokenHash, db = pool) {

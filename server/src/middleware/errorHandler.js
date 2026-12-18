@@ -28,6 +28,7 @@ export function errorHandler(err, req, res, next) {
       message: isServerError ? 'Internal server error' : err.message,
       // Extra info for the client, e.g. validation errors per field.
       ...(!isServerError && err.details && { details: err.details }),
+      ...(!isServerError && err.code && typeof err.code === 'string' && { code: err.code }),
       // In development it's handy to see the stack trace in the response.
       ...(config.nodeEnv === 'development' && { stack: err.stack }),
     },

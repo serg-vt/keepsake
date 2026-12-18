@@ -16,7 +16,7 @@ export function validateBody(schema) {
         field: issue.path.join('.'),
         message: issue.message,
       }))
-      return next(new HttpError(400, 'Invalid request body', details))
+      return next(new HttpError(400, 'Invalid request body', { details }))
     }
 
     req.body = result.data

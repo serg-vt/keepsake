@@ -67,6 +67,29 @@ Content-Type: application/json
   "password": "a-long-password"
 }
 
+### ---------------- Email verification ----------------
+# After registering, open the email in Mailpit (http://localhost:8025) and
+# paste the token from its link here.
+@verifyToken = REPLACE-WITH-TOKEN-FROM-EMAIL-LINK
+
+### Log in before verifying → 403 with code EMAIL_NOT_VERIFIED
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "anna@example.com", "password": "a-long-password" }
+
+### Send a new verification link → always 202, whether or not the email exists
+POST {{baseUrl}}/auth/verify-email/resend
+Content-Type: application/json
+
+{ "email": "anna@example.com" }
+
+### Verify the email → 204; the same link again → 410
+POST {{baseUrl}}/auth/verify-email
+Content-Type: application/json
+
+{ "token": "{{verifyToken}}" }
+
 ### ---------------- Albums ----------------
 
 ### List albums (newest first, with media count)

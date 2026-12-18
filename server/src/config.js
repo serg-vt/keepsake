@@ -27,9 +27,20 @@ export const config = {
   // How long an invite link stays valid (INV-2).
   inviteTtlHours: Number(process.env.INVITE_TTL_HOURS) || 24,
 
+  // How long an email verification link stays valid (AUTH-8).
+  verifyEmailTtlHours: Number(process.env.VERIFY_EMAIL_TTL_HOURS) || 8,
+
   // How long a login lasts before the user must log in again.
   sessionTtlDays: Number(process.env.SESSION_TTL_DAYS) || 30,
 
   // Largest accepted upload, in megabytes.
   maxUploadMb: Number(process.env.MAX_UPLOAD_MB) || 500,
+
+  // Where to send emails: an SMTP server address, smtp://user:pass@host:port
+  // In development that's Mailpit from docker-compose.yml. Empty = don't
+  // send at all, just print emails to the console (see mail/mailer.js).
+  smtpUrl: process.env.SMTP_URL ?? 'smtp://localhost:1025',
+
+  // The sender shown in emails.
+  mailFrom: process.env.MAIL_FROM || 'Keepsake <no-reply@keepsake.local>',
 }
