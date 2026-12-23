@@ -159,15 +159,25 @@ Split into two parts:
 
 **Goal:** users manage only their own albums; private albums stay private; users manage their account.
 
-- Authorisation checks: only the owner can modify an album or its media
-- Album `visibility` (`public` / `private`, default `private`)
-- Album lists and lookups filter by visibility; private → 404 for others
-- **Protected file serving:** replace `express.static` for uploads with a route that checks the album's visibility before streaming the file
+Split into two parts:
+
+### 6.1 — Ownership, visibility & protected files ✅
+
+- Permission rules in one module (`permissions.js`), used by every album, media and file route:
+  only the owner can modify an album or its media (403 on someone else's public album)
+- Migration `006`: album `visibility` (`public` / `private`, default `private`; existing albums became private)
+- Album lists filter by visibility in SQL; someone else's private album → 404, as if it didn't exist
+- **Protected file serving:** `express.static` for uploads replaced by a route that checks the album's visibility,
+  then streams the file with `res.sendFile` (Range requests, ETag/304, `Cache-Control: private, no-cache`)
+- React: Rename/Delete/Upload only for the owner (`canEdit` from the server), "Make public/private" button, "Private" badge
+
+### 6.2 — Settings & account deletion
+
 - Settings page: set/clear display name; make sure no API response leaks another user's email
 - Delete account (password confirmation; removes albums, files, sessions)
 
 **Node concepts:** authentication vs. authorisation, writing permission checks once and reusing them,
-streaming files manually (`fs.createReadStream`, Range headers), cleaning up files + DB rows together.
+streaming files (`res.sendFile`, Range headers, conditional requests), cleaning up files + DB rows together.
 
 ---
 

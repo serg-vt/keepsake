@@ -1,6 +1,5 @@
 import cookieParser from 'cookie-parser'
 import express from 'express'
-import { config } from './config.js'
 import { loadUser, requireAuth } from './middleware/auth.js'
 import { requestLogger } from './middleware/requestLogger.js'
 import { notFound } from './middleware/notFound.js'
@@ -8,6 +7,7 @@ import { errorHandler } from './middleware/errorHandler.js'
 import { adminRouter } from './routes/admin.js'
 import { albumsRouter } from './routes/albums.js'
 import { authRouter } from './routes/auth.js'
+import { filesRouter } from './routes/files.js'
 import { invitesRouter } from './routes/invites.js'
 import { healthRouter } from './routes/health.js'
 import { mediaRouter } from './routes/media.js'
@@ -45,22 +45,11 @@ export function createApp() {
   app.use('/api/albums', albumsRouter)
   app.use('/api/media', mediaRouter)
 
-  // Serve the uploaded files themselves, e.g. GET /uploads/<id>.jpg — only
-  // to logged-in users now. <img> and <video> tags on our own pages send the
-  // session cookie automatically, so they keep working.
-  // express.static streams files from disk, sets Content-Type, handles
-  // caching headers and Range requests (so you can seek in videos).
-  app.use(
-    '/uploads',
-    express.static(config.uploadsDir, {
-      index: false, // never serve a directory listing / index.html
-      setHeaders(res) {
-        // Tell browsers to trust our Content-Type and not "guess" — guessing
-        // could turn an innocent-looking file into executable HTML.
-        res.setHeader('X-Content-Type-Options', 'nosniff')
-      },
-    }),
-  )
+  // The uploaded files themselves, e.g. GET /uploads/<id>.jpg. Each request
+  // checks that this user may see the file's album (see routes/files.js).
+  // <img> and <video> tags on our own pages send the session cookie
+  // automatically, so they keep working.
+  app.use('/uploads', filesRouter)
 
   // 3. Nothing matched → 404
   app.use(notFound)

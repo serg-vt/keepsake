@@ -34,7 +34,9 @@ keepsake/
 │       ├── index.js       entry point — runs migrations, starts the HTTP server
 │       ├── app.js         builds the Express app (middleware + routes)
 │       ├── config.js      reads environment variables
+│       ├── permissions.js who may see / change what (authorisation rules)
 │       ├── routes/        HTTP layer: read request → call service → send response
+│       │                  (incl. files.js: serves uploads after a permission check)
 │       ├── services/      business rules (e.g. deleting an album deletes its files)
 │       ├── repositories/  data access: the only place with SQL
 │       ├── db/            connection, migration runner, migrations/*.sql

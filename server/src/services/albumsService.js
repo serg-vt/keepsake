@@ -2,10 +2,11 @@ import { transaction } from '../db/index.js'
 import { HttpError } from '../errors.js'
 import * as albumsRepo from '../repositories/albumsRepository.js'
 import * as mediaRepo from '../repositories/mediaRepository.js'
+import { canEditAlbum, canViewAlbum } from '../permissions.js'
 import { deleteFile } from '../storage.js'
 
 // Services hold the application's rules ("an album must exist",
-// "deleting an album deletes its files"). They sit between routes and
+// "only the owner may change it", "deleting an album deletes its files"). They sit between routes and
 // repositories:
 //
 //   route (HTTP: req/res)  →  service (rules)  →  repository (SQL)
@@ -17,29 +18,73 @@ import { deleteFile } from '../storage.js'
 // Database calls are async now (PostgreSQL is a separate server), so
 // every service function that touches the database is async too.
 
-export function listAlbums() {
-  return albumsRepo.listAlbums()
+// ---- Finding an album + checking permissions ----
+//
+// Every album operation starts by calling ONE of these two helpers, so
+// no route can forget the check (and they all fail in the same way).
+
+// Albums leave this service with `canEdit`, so the frontend knows whether
+// to show the Rename/Delete/Upload buttons. It's only a hint for the UI:
+// every change is checked again on the server (NFR-2).
+function forViewer(album, user) {
+  return { ...album, canEdit: canEditAlbum(user, album) }
 }
 
-export async function getAlbum(id) {
+// The album, if `user` may SEE it. Otherwise 404 — also when it exists but
+// is private: answering 403 ("forbidden") would confirm that an album
+// with this id exists (VIS-6). So "not allowed to see" and "doesn't exist"
+// must look exactly the same, down to the message.
+export async function getVisibleAlbum(id, user) {
   const album = await albumsRepo.findAlbumById(id)
-  if (!album) throw new HttpError(404, `Album ${id} not found`)
+  if (!album || !canViewAlbum(user, album)) {
+    throw new HttpError(404, `Album ${id} not found`)
+  }
+  return forViewer(album, user)
+}
+
+// The album, if `user` may CHANGE it.
+//   can't see it         → 404 (as above, its existence stays secret)
+//   can see, can't edit  → 403: someone else's PUBLIC album. Its existence
+//                          is no secret, so an honest "not allowed" is fine.
+export async function getEditableAlbum(id, user) {
+  const album = await getVisibleAlbum(id, user)
+  if (!album.canEdit) {
+    throw new HttpError(403, 'Only the owner can change this album')
+  }
   return album
 }
 
-// The logged-in user who creates an album becomes its owner.
+// ---- Operations ----
+
+export async function listAlbums(user) {
+  const albums = await albumsRepo.listAlbumsVisibleTo(user)
+  return albums.map((album) => forViewer(album, user))
+}
+
+// The logged-in user who creates an album becomes its owner. New albums
+// are private (the column's DEFAULT, VIS-2).
 export async function createAlbum({ name }, owner) {
   const id = await albumsRepo.insertAlbum({ name, ownerId: owner.id })
-  return getAlbum(id)
+  return getVisibleAlbum(id, owner)
 }
 
-export async function renameAlbum(id, { name }) {
-  const changes = await albumsRepo.updateAlbumName(id, name)
-  if (changes === 0) throw new HttpError(404, `Album ${id} not found`)
-  return getAlbum(id)
+// Rename and/or change visibility (VIS-1): `changes` = { name?, visibility? }.
+//
+// "Check, then update" in two steps is safe here because the thing we
+// check can't change in between: albums never change owner. (If they
+// could, we'd lock the row first, as deleteAlbum does.)
+export async function updateAlbum(id, changes, user) {
+  await getEditableAlbum(id, user)
+  const updated = await albumsRepo.updateAlbum(id, changes)
+  // 0 rows = the owner deleted it a moment ago (e.g. in another tab).
+  if (updated === 0) throw new HttpError(404, `Album ${id} not found`)
+  return getVisibleAlbum(id, user)
 }
 
-export async function deleteAlbum(id) {
+export async function deleteAlbum(id, user) {
+  await getEditableAlbum(id, user) // 404 / 403, see above
+
+
   // 1. Database first, inside a transaction (all queries use `client`):
   //    lock the album so no upload can sneak in, collect its file names,
   //    then delete it. Without the lock, a file uploaded between the

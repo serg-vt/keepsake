@@ -75,9 +75,9 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | ALB-1 | The **main page** lists albums. Each entry shows: **cover**, **album name**, **owner's display name**, **number of media files** (photos + videos together). Empty albums are listed too, with a count of 0. | 🟨 |
 | ALB-2 | Albums on the main page are sorted by **creation date, newest first**.                                               | ✅     |
 | ALB-3 | A logged-in user can create an album (with a name).                                                                  | ✅     |
-| ALB-4 | An owner can rename and delete their album. Deleting an album deletes all its media (files included).                 | 🟨     |
+| ALB-4 | An owner can rename and delete their album. Deleting an album deletes all its media (files included).                 | ✅     |
 | ALB-5 | Opening an album shows its photos and videos.                                                                        | 🟨     |
-| ALB-6 | Only the owner can modify an album: rename, delete, change visibility, set the cover, add or remove media. (Admins: see ADM.) | ⬜ |
+| ALB-6 | Only the owner can modify an album: rename, delete, change visibility, set the cover, add or remove media. (Admins: see ADM.) | ✅ |
 | ALB-7 | **Default cover:** the album's oldest photo (videos are skipped, see FUT-5). An **empty album** shows a placeholder saying **"NO MEDIA"**. An album with videos but no photos shows a **video icon** placeholder (until FUT-5). | ⬜ |
 | ALB-8 | **Choosing a cover:** when the owner opens a photo in their album, its "⋯" menu has **"Set as cover"**.              | ⬜     |
 | ALB-9 | If the chosen cover photo is deleted, the album goes back to the default cover (ALB-7).                              | ⬜     |
@@ -86,24 +86,23 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 
 | ID    | Requirement                                                                                            | Status |
 | ----- | ------------------------------------------------------------------------------------------------------ | ------ |
-| MED-1 | An owner can upload photos and videos **into one of their albums**. Uploading without an album is not possible. | 🟨 |
-| MED-2 | An owner can delete media from their album.                                                            | 🟨     |
+| MED-1 | An owner can upload photos and videos **into one of their albums**. Uploading without an album is not possible. | ✅ |
+| MED-2 | An owner can delete media from their album.                                                            | ✅     |
 | MED-3 | Only allowed file types are accepted (JPEG, PNG, GIF, WebP, AVIF, MP4, WebM, MOV), up to a size limit. | ✅     |
-| MED-4 | Users who can see an album can view its photos and play its videos (including seeking).                | 🟨     |
+| MED-4 | Users who can see an album can view its photos and play its videos (including seeking).                | ✅     |
 
-> 🟨 items work and albums have owners (Stage 4), but anyone logged in can still change
-> any album: "only the owner may modify" (ALB-6) comes in Stage 6. ALB-1 still lacks covers.
+> 🟨 ALB-1 still lacks covers, and ALB-5 gets a proper gallery in Stage 8.
 
 ## 6. Visibility (`VIS`)
 
 | ID    | Requirement                                                                                                     | Status |
 | ----- | --------------------------------------------------------------------------------------------------------------- | ------ |
-| VIS-1 | Every album is either **public** or **private**; the owner can switch it at any time.                           | ⬜     |
-| VIS-2 | New albums are **private** by default (so an owner can finish uploading before anyone sees it).                  | ⬜     |
-| VIS-3 | Public albums are visible to **all logged-in users**. (Guests see nothing; see AUTH-6.)                          | ⬜     |
-| VIS-4 | Private albums are visible only to their owner (and admins). On the main page the owner sees them marked as "private". | ⬜ |
-| VIS-5 | Privacy applies to the **files too**: a private album's photo/video URLs must not work for anyone else.          | ⬜     |
-| VIS-6 | To anyone who isn't allowed to see it, a private or hidden album behaves as if it doesn't exist (404, not 403, so its existence isn't revealed). | ⬜ |
+| VIS-1 | Every album is either **public** or **private**; the owner can switch it at any time.                           | ✅     |
+| VIS-2 | New albums are **private** by default (so an owner can finish uploading before anyone sees it).                  | ✅     |
+| VIS-3 | Public albums are visible to **all logged-in users**. (Guests see nothing; see AUTH-6.)                          | ✅     |
+| VIS-4 | Private albums are visible only to their owner (and admins). On the main page the owner sees them marked as "private". | ✅ |
+| VIS-5 | Privacy applies to the **files too**: a private album's photo/video URLs must not work for anyone else.          | ✅     |
+| VIS-6 | To anyone who isn't allowed to see it, a private or hidden album behaves as if it doesn't exist (404, not 403, so its existence isn't revealed). | ✅ |
 
 ## 7. Admin & moderation (`ADM`)
 
@@ -124,7 +123,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | ID    | Requirement                                                                                                  | Status |
 | ----- | ------------------------------------------------------------------------------------------------------------ | ------ |
 | NFR-1 | Passwords are stored only as slow, salted hashes (scrypt, argon2 or bcrypt), never in plain text.            | ✅     |
-| NFR-2 | Every permission check happens **on the server**. Hiding a button in the UI is a convenience, not security.   | ⬜     |
+| NFR-2 | Every permission check happens **on the server**. Hiding a button in the UI is a convenience, not security.   | ✅     |
 | NFR-3 | Login, registration, password reset and "resend verification" are rate-limited to slow down abuse.           | ✅     |
 | NFR-4 | Runs locally with `npm run dev`. The only local dependency besides Node.js is Docker, which runs the database automatically; no external (online) services. Must later be deployable publicly. | ✅ |
 | NFR-5 | **Emails in development** are not really sent: they are printed to the server console (or caught by a local mail viewer), so NFR-4 still holds. In production they go through an email provider (SMTP). | ✅ |

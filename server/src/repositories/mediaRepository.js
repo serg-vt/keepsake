@@ -28,6 +28,13 @@ export async function findMediaById(id, db = pool) {
   return rows[0] ? toMedia(rows[0]) : undefined
 }
 
+// Used by the file route (GET /uploads/:filename). `filename` is UNIQUE,
+// and PostgreSQL creates an index for every UNIQUE column, so this is fast.
+export async function findMediaByFilename(filename, db = pool) {
+  const { rows } = await db.query('SELECT * FROM media WHERE filename = $1', [filename])
+  return rows[0] ? toMedia(rows[0]) : undefined
+}
+
 // Just the file names — needed to delete an album's files from disk.
 export async function listFilenamesByAlbum(albumId, db = pool) {
   const { rows } = await db.query('SELECT filename FROM media WHERE album_id = $1', [albumId])

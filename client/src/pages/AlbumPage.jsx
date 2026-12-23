@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { deleteAlbum, deleteMedia, getAlbum, listAlbumMedia, renameAlbum } from '../api.js'
+import { deleteAlbum, deleteMedia, getAlbum, listAlbumMedia, updateAlbum } from '../api.js'
 import { MediaList } from '../components/MediaList.jsx'
 import { UploadForm } from '../components/UploadForm.jsx'
 
-// One album: its name, rename/delete actions, an upload form and its media.
+// One album: its name, its media and, for the owner, the actions
+// (rename, visibility, delete, upload). The server tells us whether we may
+// edit (album.canEdit); hiding the buttons is just for convenience, the
+// server checks every request anyway (NFR-2).
 export function AlbumPage() {
   // useParams() reads the :albumId part of the URL /albums/:albumId.
   const { albumId } = useParams()
@@ -21,7 +24,9 @@ export function AlbumPage() {
         setAlbum(album)
         setMedia(media)
       })
-      .catch((err) => setError(err.message))
+      // 404 also covers someone else's private album: the server doesn't
+      // tell us it exists (VIS-6), so neither can we.
+      .catch((err) => setError(err.status === 404 ? 'Album not found.' : err.message))
   }, [albumId])
 
   if (error) {
@@ -54,9 +59,19 @@ export function AlbumPage() {
     const name = prompt('New album name', album.name)
     if (name === null) return // cancelled
     try {
-      setAlbum(await renameAlbum(albumId, name))
+      setAlbum(await updateAlbum(albumId, { name }))
     } catch (err) {
       alert(err.details?.[0]?.message ?? err.message)
+    }
+  }
+
+  async function handleToggleVisibility() {
+    const visibility = album.visibility === 'private' ? 'public' : 'private'
+    if (visibility === 'public' && !confirm(`Make "${album.name}" visible to all users?`)) return
+    try {
+      setAlbum(await updateAlbum(albumId, { visibility }))
+    } catch (err) {
+      alert(err.message)
     }
   }
 
@@ -76,14 +91,31 @@ export function AlbumPage() {
 
       <div className="album-header">
         <h2>{album.name}</h2>
-        <button onClick={handleRename}>Rename</button>
-        <button className="danger" onClick={handleDeleteAlbum}>
-          Delete album
-        </button>
+        {album.canEdit ? (
+          <>
+            <button onClick={handleRename}>Rename</button>
+            <button onClick={handleToggleVisibility}>
+              {album.visibility === 'private' ? 'Make public' : 'Make private'}
+            </button>
+            <button className="danger" onClick={handleDeleteAlbum}>
+              Delete album
+            </button>
+          </>
+        ) : (
+          <small title={`@${album.owner.username}`}>by {album.owner.displayName}</small>
+        )}
       </div>
 
-      <UploadForm albumId={albumId} onUploaded={handleUploaded} />
-      <MediaList items={media} onDelete={handleDeleteMedia} />
+      {album.canEdit && (
+        <p className="visibility-note">
+          {album.visibility === 'private'
+            ? 'Private: only you can see this album.'
+            : 'Public: everyone with an account can see this album.'}
+        </p>
+      )}
+
+      {album.canEdit && <UploadForm albumId={albumId} onUploaded={handleUploaded} />}
+      <MediaList items={media} onDelete={album.canEdit ? handleDeleteMedia : undefined} />
     </>
   )
 }

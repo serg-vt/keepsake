@@ -62,7 +62,25 @@ header h1 a {
   border-color: #888;
 }
 
+/* Small label, e.g. "Private" next to an album name */
+.badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0 0.4rem;
+  border: 1px solid #8888;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: normal;
+  vertical-align: middle;
+  opacity: 0.8;
+}
+
 /* Album page */
+.visibility-note {
+  margin-top: 0;
+  opacity: 0.75;
+}
+
 .album-header {
   display: flex;
   align-items: center;

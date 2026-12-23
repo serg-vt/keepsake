@@ -12,15 +12,16 @@ mediaRouter.param('id', validateUuidParam)
 
 // GET /api/media/:id — one media item.
 // `:id` is a route parameter; its value is available as req.params.id.
-// If it doesn't exist, the service throws HttpError(404) and Express hands
-// it to the error handler.
+// If it doesn't exist (or its album is private), the service throws
+// HttpError(404) and Express hands it to the error handler.
 mediaRouter.get('/:id', async (req, res) => {
-  res.json(await mediaService.getMedia(req.params.id))
+  res.json(await mediaService.getMedia(req.params.id, req.user))
 })
 
-// DELETE /api/media/:id — remove an item from its album and delete its file.
+// DELETE /api/media/:id — remove an item from its album and delete its
+// file. Only the album's owner may do this.
 mediaRouter.delete('/:id', async (req, res) => {
-  await mediaService.deleteMedia(req.params.id)
+  await mediaService.deleteMedia(req.params.id, req.user)
 
   // 204 No Content = "success, and there's nothing to send back".
   // A 204 must not have a body, so we use .end() instead of .json().

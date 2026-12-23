@@ -114,8 +114,9 @@ export function createAlbum(name) {
   return sendJson('/api/albums', 'POST', { name })
 }
 
-export function renameAlbum(albumId, name) {
-  return sendJson(`/api/albums/${albumId}`, 'PATCH', { name })
+// changes: { name } and/or { visibility: 'public' | 'private' }
+export function updateAlbum(albumId, changes) {
+  return sendJson(`/api/albums/${albumId}`, 'PATCH', changes)
 }
 
 export function deleteAlbum(albumId) {

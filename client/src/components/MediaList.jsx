@@ -5,9 +5,11 @@ function formatSize(bytes) {
 }
 
 // A deliberately plain grid — the real gallery UI comes in a later stage.
+// `onDelete` is only passed when the user may delete (the album's owner);
+// without it, no Delete buttons are shown.
 export function MediaList({ items, onDelete }) {
   if (items.length === 0) {
-    return <p>This album is empty. Upload a photo or video above.</p>
+    return <p>This album is empty.{onDelete && ' Upload a photo or video above.'}</p>
   }
 
   return (
@@ -25,9 +27,11 @@ export function MediaList({ items, onDelete }) {
           <small>
             {formatSize(item.size)} · {new Date(item.createdAt).toLocaleString()}
           </small>
-          <button className="danger" onClick={() => onDelete(item)}>
-            Delete
-          </button>
+          {onDelete && (
+            <button className="danger" onClick={() => onDelete(item)}>
+              Delete
+            </button>
+          )}
         </li>
       ))}
     </ul>

@@ -7,6 +7,7 @@
 @baseUrl = http://localhost:3000/api
 @albumId = REPLACE-WITH-ALBUM-ID
 @mediaId = REPLACE-WITH-MEDIA-ID
+@filename = REPLACE-WITH-FILENAME.jpg
 
 ### Health check
 GET {{baseUrl}}/health
@@ -114,10 +115,10 @@ Content-Type: application/json
 
 ### ---------------- Albums ----------------
 
-### List albums (newest first, with media count)
+### List albums: public ones + your own (newest first, with media count)
 GET {{baseUrl}}/albums
 
-### Create an album
+### Create an album (always starts private)
 POST {{baseUrl}}/albums
 Content-Type: application/json
 
@@ -129,16 +130,22 @@ Content-Type: application/json
 
 { "name": "   " }
 
-### Get one album
+### Get one album → 404 if it's someone else's private album
 GET {{baseUrl}}/albums/{{albumId}}
 
-### Rename an album
+### Rename an album (owner only: someone else's public album → 403)
 PATCH {{baseUrl}}/albums/{{albumId}}
 Content-Type: application/json
 
 { "name": "Summer 2026" }
 
-### Delete an album (and all its media + files)
+### Make an album public (or "private"); name and visibility can be sent together
+PATCH {{baseUrl}}/albums/{{albumId}}
+Content-Type: application/json
+
+{ "visibility": "public" }
+
+### Delete an album (and all its media + files; owner only)
 DELETE {{baseUrl}}/albums/{{albumId}}
 
 ### ---------------- Media ----------------
@@ -171,8 +178,15 @@ no file here
 ### Get one media item
 GET {{baseUrl}}/media/{{mediaId}}
 
-### Delete a media item (and its file)
+### Delete a media item (and its file; album owner only)
 DELETE {{baseUrl}}/media/{{mediaId}}
+
+### Download the file itself (use "url" from a media item) → 404 if its album is private to you
+GET http://localhost:3000/uploads/{{filename}}
+
+### Only part of the file, as a video player asks when seeking → 206 Partial Content
+GET http://localhost:3000/uploads/{{filename}}
+Range: bytes=0-99
 
 ### ---------------- Errors ----------------
 

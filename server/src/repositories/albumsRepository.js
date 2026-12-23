@@ -19,6 +19,7 @@ function toAlbum(row) {
   return {
     id: row.id,
     name: row.name,
+    visibility: row.visibility, // 'public' | 'private'
     // COUNT() returns a BIGINT, which `pg` gives us as a STRING (JavaScript
     // numbers can't hold every 64-bit integer). Our counts are small, so
     // converting to a Number is safe.
@@ -39,7 +40,7 @@ function toAlbum(row) {
 // COALESCE(a, b) returns the first non-NULL value: the display name if set,
 // otherwise the username. GROUP BY gives one row per album.
 const SELECT_ALBUMS = `
-  SELECT a.id, a.name, a.created_at, COUNT(m.id) AS media_count,
+  SELECT a.id, a.name, a.visibility, a.created_at, COUNT(m.id) AS media_count,
          u.id AS owner_id, u.username AS owner_username,
          COALESCE(u.display_name, u.username) AS owner_display_name
   FROM albums a
@@ -48,9 +49,23 @@ const SELECT_ALBUMS = `
 `
 const GROUP_BY = 'GROUP BY a.id, u.id'
 
-export async function listAlbums(db = pool) {
+// The albums `viewer` may see: all public ones plus their own (VIS-3, VIS-4).
+//
+// This is the same rule as canViewAlbum() in permissions.js, but written
+// in SQL. For a LIST we filter in the database rather than loading every
+// album and filtering in JavaScript: the database only returns what's
+// needed, and it will keep working once the list is paginated (fetching
+// "20 albums, then drop the private ones" would give pages of random size).
+// The price is having the rule in two places, so keep them in sync.
+export async function listAlbumsVisibleTo(viewer, db = pool) {
   // a.id breaks ties between albums created at exactly the same moment.
-  const { rows } = await db.query(`${SELECT_ALBUMS} ${GROUP_BY} ORDER BY a.created_at DESC, a.id DESC`)
+  const { rows } = await db.query(
+    `${SELECT_ALBUMS}
+     WHERE a.visibility = 'public' OR a.owner_id = $1
+     ${GROUP_BY}
+     ORDER BY a.created_at DESC, a.id DESC`,
+    [viewer.id],
+  )
   return rows.map(toAlbum)
 }
 
@@ -67,10 +82,18 @@ export async function insertAlbum({ name, ownerId }, db = pool) {
   return rows[0].id
 }
 
+// Change the name and/or visibility. A field that is `undefined` is left
+// as it is: we pass NULL for it, and COALESCE(NULL, name) keeps the
+// current value. (Both columns are NOT NULL, so NULL never means "clear".)
 // rowCount = number of rows affected. 0 means "no album with that id",
 // which lets the caller answer 404.
-export async function updateAlbumName(id, name, db = pool) {
-  const { rowCount } = await db.query('UPDATE albums SET name = $1 WHERE id = $2', [name, id])
+export async function updateAlbum(id, { name, visibility }, db = pool) {
+  const { rowCount } = await db.query(
+    `UPDATE albums
+     SET name = COALESCE($1, name), visibility = COALESCE($2, visibility)
+     WHERE id = $3`,
+    [name ?? null, visibility ?? null, id],
+  )
   return rowCount
 }
 

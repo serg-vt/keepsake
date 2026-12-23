@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { createAlbum, listAlbums } from '../api.js'
 
-// Main page: all albums (newest first) and a form to create one.
+// Main page: the albums you can see (newest first) and a form to create one.
+// The server decides which albums those are: public ones plus your own.
 export function AlbumsPage() {
   const [albums, setAlbums] = useState(null) // null = still loading
   const [error, setError] = useState(null)
@@ -30,7 +31,11 @@ export function AlbumsPage() {
           {albums.map((album) => (
             <li key={album.id}>
               <Link to={`/albums/${album.id}`}>
-                <strong>{album.name}</strong>
+                <strong>
+                  {album.name}
+                  {/* Only the owner ever receives their private albums (VIS-4). */}
+                  {album.visibility === 'private' && <span className="badge">Private</span>}
+                </strong>
                 <small title={`@${album.owner.username}`}>by {album.owner.displayName}</small>
                 <small>
                   {album.mediaCount} {album.mediaCount === 1 ? 'file' : 'files'}
