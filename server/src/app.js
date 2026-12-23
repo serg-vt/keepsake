@@ -4,6 +4,7 @@ import { loadUser, requireAuth } from './middleware/auth.js'
 import { requestLogger } from './middleware/requestLogger.js'
 import { notFound } from './middleware/notFound.js'
 import { errorHandler } from './middleware/errorHandler.js'
+import { accountRouter } from './routes/account.js'
 import { adminRouter } from './routes/admin.js'
 import { albumsRouter } from './routes/albums.js'
 import { authRouter } from './routes/auth.js'
@@ -41,6 +42,7 @@ export function createApp() {
   app.use(['/api', '/uploads'], requireAuth)
 
   // 2b. PROTECTED routes
+  app.use('/api/account', accountRouter) // the logged-in user's own account
   app.use('/api/admin', adminRouter) // additionally admin-only (inside the router)
   app.use('/api/albums', albumsRouter)
   app.use('/api/media', mediaRouter)

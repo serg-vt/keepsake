@@ -10,7 +10,7 @@ import { createContext, useContext } from 'react'
 
 export const AuthContext = createContext(null)
 
-// { user, loading, login, logout }
+// { user, loading, login, logout, updateProfile, deleteAccount }
 //   user: undefined = still asking the server, null = logged out, object = user
 export function useAuth() {
   const context = useContext(AuthContext)

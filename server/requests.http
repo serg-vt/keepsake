@@ -36,6 +36,21 @@ Content-Type: application/json
 ### Log out
 POST {{baseUrl}}/auth/logout
 
+### ---------------- Own account (settings) ----------------
+
+### Set the display name ("" or null clears it → the username is shown)
+PATCH {{baseUrl}}/account
+Content-Type: application/json
+
+{ "displayName": "Anna" }
+
+### Delete your account and ALL your albums and files (careful!)
+# Wrong password → 403. The last admin can't delete themselves → 409.
+POST {{baseUrl}}/account/delete
+Content-Type: application/json
+
+{ "password": "your-password" }
+
 ### ---------------- Invites & registration ----------------
 # Log in as an admin first (above). Paste values from the responses below.
 @inviteToken = REPLACE-WITH-TOKEN-FROM-INVITE-URL

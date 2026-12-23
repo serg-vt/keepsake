@@ -87,8 +87,9 @@ export function AdminPage() {
                 </td>
                 <td>{new Date(invite.createdAt).toLocaleString()}</td>
                 <td>{new Date(invite.expiresAt).toLocaleString()}</td>
-                <td>{invite.createdBy ?? '—'}</td>
-                <td>{invite.usedBy ?? '—'}</td>
+                {/* null after that account was deleted (ON DELETE SET NULL) */}
+                <td>{invite.createdBy ?? <em>deleted account</em>}</td>
+                <td>{invite.usedBy ?? (invite.status === 'used' ? <em>deleted account</em> : '—')}</td>
                 <td>
                   {invite.status === 'active' && (
                     <button className="danger" onClick={() => handleRevoke(invite)}>

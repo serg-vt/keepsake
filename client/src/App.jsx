@@ -7,6 +7,7 @@ import { AlbumsPage } from './pages/AlbumsPage.jsx'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage.jsx'
 import { LoginPage } from './pages/LoginPage.jsx'
 import { RegisterPage } from './pages/RegisterPage.jsx'
+import { SettingsPage } from './pages/SettingsPage.jsx'
 import { ResetPasswordPage } from './pages/ResetPasswordPage.jsx'
 import { VerifyEmailPage } from './pages/VerifyEmailPage.jsx'
 
@@ -33,6 +34,7 @@ function App() {
         <Route element={<RequireAuth />}>
           <Route path="/" element={<AlbumsPage />} />
           <Route path="/albums/:albumId" element={<AlbumPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
           <Route element={<RequireAdmin />}>
             <Route path="/admin" element={<AdminPage />} />
           </Route>
@@ -58,9 +60,9 @@ function Header() {
             Albums
           </NavLink>
           {user.role === 'admin' && <NavLink to="/admin">Admin</NavLink>}
-          <span className="user-name" title={`@${user.username}`}>
+          <NavLink to="/settings" className="user-name" title={`@${user.username} · Settings`}>
             {nameOf(user)}
-          </span>
+          </NavLink>
           <button onClick={logout}>Log out</button>
         </nav>
       )}

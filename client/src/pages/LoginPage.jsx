@@ -14,6 +14,7 @@ export function LoginPage() {
   const justRegistered = location.state?.registered
   const justVerified = location.state?.verified
   const passwordReset = location.state?.passwordReset
+  const accountDeleted = location.state?.accountDeleted
   const [email, setEmail] = useState(location.state?.email ?? '')
   const [password, setPassword] = useState('')
   const [error, setError] = useState(null)
@@ -51,6 +52,7 @@ export function LoginPage() {
       {passwordReset && (
         <p className="ok">Your password was changed and you were logged out everywhere. Log in with the new one.</p>
       )}
+      {accountDeleted && <p className="ok">Your account and all its albums were deleted.</p>}
 
       <label>
         Email

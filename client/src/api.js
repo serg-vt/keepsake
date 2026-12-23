@@ -80,6 +80,17 @@ export function resetPassword(token, password) {
   return sendJson('/api/auth/password-reset', 'POST', { token, password })
 }
 
+// ---- Own account (settings) ----
+
+// displayName: a string, or null / '' to clear it. Answers with the updated "me".
+export function updateProfile(displayName) {
+  return sendJson('/api/account', 'PATCH', { displayName })
+}
+
+export function deleteAccount(password) {
+  return sendJson('/api/account/delete', 'POST', { password })
+}
+
 export function checkInvite(invite) {
   return sendJson('/api/invites/check', 'POST', { invite })
 }

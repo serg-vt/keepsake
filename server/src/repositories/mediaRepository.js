@@ -41,6 +41,17 @@ export async function listFilenamesByAlbum(albumId, db = pool) {
   return rows.map((row) => row.filename)
 }
 
+// The file names of ALL media in all albums of one user (account deletion).
+export async function listFilenamesByOwner(ownerId, db = pool) {
+  const { rows } = await db.query(
+    `SELECT m.filename FROM media m
+     JOIN albums a ON a.id = m.album_id
+     WHERE a.owner_id = $1`,
+    [ownerId],
+  )
+  return rows.map((row) => row.filename)
+}
+
 // id and created_at come from the column DEFAULTs; RETURNING * gives us the new row.
 export async function insertMedia(media, db = pool) {
   const { rows } = await db.query(

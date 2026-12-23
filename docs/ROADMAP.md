@@ -153,7 +153,7 @@ Split into two parts:
 
 ---
 
-## Stage 6 — Ownership, visibility, settings & account deletion
+## Stage 6 — Ownership, visibility, settings & account deletion ✅
 
 **Delivers:** ALB-6, VIS-1 … VIS-6, USR-1 … USR-3, USR-5, NFR-2.
 
@@ -171,10 +171,14 @@ Split into two parts:
   then streams the file with `res.sendFile` (Range requests, ETag/304, `Cache-Control: private, no-cache`)
 - React: Rename/Delete/Upload only for the owner (`canEdit` from the server), "Make public/private" button, "Private" badge
 
-### 6.2 — Settings & account deletion
+### 6.2 — Settings & account deletion ✅
 
-- Settings page: set/clear display name; make sure no API response leaks another user's email
-- Delete account (password confirmation; removes albums, files, sessions)
+- `/api/account` routes that always work on the logged-in user (no user id in the URL)
+- Settings page: set/clear display name; username and email shown read-only (changing them: FUT-1, FUT-2)
+- Checked that no API response leaks another user's email (only `/me` and registration return it, to its owner)
+- Delete account with password confirmation (rate-limited): one transaction deletes the user, and
+  `ON DELETE CASCADE` removes albums, media rows, sessions and email links; files are deleted after COMMIT
+- The last admin can't delete their own account (the self-delete part of ADM-7)
 
 **Node concepts:** authentication vs. authorisation, writing permission checks once and reusing them,
 streaming files (`res.sendFile`, Range headers, conditional requests), cleaning up files + DB rows together.

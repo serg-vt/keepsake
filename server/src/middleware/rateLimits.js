@@ -1,7 +1,7 @@
 import { rateLimit } from 'express-rate-limit'
 import { HttpError } from '../errors.js'
 
-// Rate limits for public endpoints that attackers like to hammer (NFR-3).
+// Rate limits for endpoints that attackers like to hammer (NFR-3).
 // Each limiter counts requests per IP address within a time window.
 //
 // (When deployed behind a proxy/load balancer, Express must be told to
@@ -50,6 +50,16 @@ export const sendEmailLimiter = limiter({
   windowMinutes: 15,
   limit: 5,
   message: 'Too many emails requested. Try again in a few minutes.',
+})
+
+// "Confirm with your password" for logged-in users (deleting the account).
+// Someone who stole a session cookie mustn't be able to guess the
+// password through this form, so FAILED attempts are limited like logins.
+export const passwordConfirmLimiter = limiter({
+  windowMinutes: 15,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  message: 'Too many attempts. Try again in a few minutes.',
 })
 
 // Setting a new password with a reset link: each attempt costs a slow

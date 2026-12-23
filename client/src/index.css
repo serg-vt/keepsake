@@ -249,3 +249,30 @@ header nav a.active {
   background: #2e7d3226;
   color: #2e7d32;
 }
+
+/* Settings page (Stage 6.2) */
+.settings .card-form {
+  margin: 1.5rem 0;
+}
+
+.card-form h3 {
+  margin: 0;
+}
+
+.account-info {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+}
+
+.account-info dt {
+  opacity: 0.7;
+}
+
+.account-info dd {
+  margin: 0;
+}
+
+.danger-zone {
+  border-color: #c6282866;
+}

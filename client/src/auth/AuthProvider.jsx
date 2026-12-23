@@ -32,9 +32,24 @@ export function AuthProvider({ children }) {
     setUser(null)
   }, [])
 
+  // Settings: the server answers with the updated user, so the header
+  // shows the new name at once.
+  const updateProfile = useCallback(async (displayName) => {
+    setUser(await api.updateProfile(displayName))
+  }, [])
+
+  // The server ended the session along with the account.
+  const deleteAccount = useCallback(async (password) => {
+    await api.deleteAccount(password)
+    setUser(null)
+  }, [])
+
   // useMemo: only create a new value object when something changed, so
   // components using the context don't re-render for nothing.
-  const value = useMemo(() => ({ user, loading: user === undefined, login, logout }), [user, login, logout])
+  const value = useMemo(
+    () => ({ user, loading: user === undefined, login, logout, updateProfile, deleteAccount }),
+    [user, login, logout, updateProfile, deleteAccount],
+  )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

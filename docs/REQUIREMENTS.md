@@ -62,11 +62,11 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 
 | ID    | Requirement                                                                                                     | Status |
 | ----- | --------------------------------------------------------------------------------------------------------------- | ------ |
-| USR-1 | A logged-in user has a settings page.                                                                           | ⬜     |
-| USR-2 | A user can set, change or clear their **display name**. A cleared display name falls back to the username.     | ⬜     |
-| USR-3 | The **email** is never visible to other users. No page or API response exposes it to anyone but its owner (and admins). | ⬜ |
+| USR-1 | A logged-in user has a settings page.                                                                           | ✅     |
+| USR-2 | A user can set, change or clear their **display name**. A cleared display name falls back to the username.     | ✅     |
+| USR-3 | The **email** is never visible to other users. No page or API response exposes it to anyone but its owner (and admins). | ✅ |
 | USR-4 | Wherever a user is shown to others, their **display name** is shown (or their username if no display name is set). | ✅     |
-| USR-5 | A user can **delete their account** after confirming with their password. This permanently deletes all their albums, media files and sessions. | ⬜ |
+| USR-5 | A user can **delete their account** after confirming with their password. This permanently deletes all their albums, media files and sessions. | ✅ |
 
 ## 4. Albums (`ALB`)
 
@@ -114,7 +114,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | ADM-4 | An admin can **hide** any album: it disappears for everyone except its owner and admins, and the owner can't make it visible again until an admin un-hides it. The owner sees it marked as "hidden by admin". | ⬜ |
 | ADM-5 | An admin can **delete** any album or media file.                                                               | ⬜     |
 | ADM-6 | An admin can **disable** a user account (they can't log in; their albums are hidden from others) and re-enable it, or **delete** it completely (as in USR-5). | ⬜ |
-| ADM-7 | The last remaining admin can't delete or disable their own account, so the site always has an admin.             | ⬜     |
+| ADM-7 | The last remaining admin can't delete or disable their own account, so the site always has an admin.             | 🟨     |
 
 ---
 

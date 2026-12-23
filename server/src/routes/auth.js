@@ -19,7 +19,8 @@ export const authRouter = Router()
 
 // The current user as our API shows them to THEMSELVES. It includes the
 // email, which must never appear in what OTHER users see (USR-3).
-function toMe(user) {
+// Exported for routes/account.js, which answers with the same shape.
+export function toMe(user) {
   return {
     id: user.id,
     email: user.email,

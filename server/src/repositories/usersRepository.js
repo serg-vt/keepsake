@@ -53,6 +53,42 @@ export async function updatePasswordHash(id, passwordHash, db = pool) {
   await db.query('UPDATE users SET password_hash = $2 WHERE id = $1', [id, passwordHash])
 }
 
+// Set or clear (null) the display name (USR-2). RETURNING gives us the
+// updated user without a second query.
+export async function updateDisplayName(id, displayName, db = pool) {
+  const { rows } = await db.query(`UPDATE users SET display_name = $2 WHERE id = $1 RETURNING ${USER_COLUMNS}`, [
+    id,
+    displayName,
+  ])
+  return rows[0] ? toUser(rows[0]) : undefined
+}
+
+// For "confirm with your password" (account deletion): only the hash.
+export async function findPasswordHashById(id, db = pool) {
+  const { rows } = await db.query('SELECT password_hash FROM users WHERE id = $1', [id])
+  return rows[0]?.password_hash
+}
+
+// Lock every admin's row until the transaction ends and return how many
+// there are. Used by "the last admin can't delete themselves": two admins
+// deleting their accounts at the same moment would both see "there's
+// another admin" without the lock, and the site would end up with none.
+// (PostgreSQL doesn't allow FOR UPDATE together with COUNT(), so we lock
+// the rows and count them in JavaScript.)
+export async function lockAdmins(db = pool) {
+  const { rows } = await db.query("SELECT id FROM users WHERE role = 'admin' FOR UPDATE")
+  return rows.length
+}
+
+// Deletes the user. ON DELETE rules in the migrations do the rest:
+//   CASCADE  → their albums (and through them, media rows), sessions,
+//              pending email links
+//   SET NULL → invites they created or used keep existing, without a name
+export async function deleteUser(id, db = pool) {
+  const { rowCount } = await db.query('DELETE FROM users WHERE id = $1', [id])
+  return rowCount
+}
+
 // The user behind a (not yet expired) session — runs on EVERY request, so
 // it's one query: JOIN combines each session row with its user row.
 export async function findUserBySession(tokenHash, db = pool) {
